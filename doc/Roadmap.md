@@ -24,6 +24,7 @@ Decisão em aberto: onde roda a API.
 - [ ] Criar grupo pelo bot (Evolution `group/create` + convite) a partir do painel.
 
 ## Fase 4 — Bot que escolhe ofertas
+Plano detalhado e decisões em `doc/BotOfertas.md` (aguardando teste de viabilidade do login).
 - [ ] Bot busca ofertas (critérios: desconto real, loja oficial, avaliação, vendas, categoria) e põe na fila com `origem = bot`.
 - [ ] Desempenho por origem (bot × curadores) para calibrar o bot.
 
