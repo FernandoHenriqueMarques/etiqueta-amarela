@@ -23,21 +23,21 @@
   // Ofertas esperando aprovação (as da POC).
   var ofertas = [
     {
-      id: 'of-001', criado_em: diasAtras(0, 15, 0), status: 'pendente', decidido_em: '', categoria_id: 'casa', grupos: ['g-casa'],
+      id: 'of-001', criado_em: diasAtras(0, 15, 0), status: 'pendente', decidido_em: '', origem: 'bot', categoria_id: 'casa', grupos: ['g-casa'],
       produto: 'Jogo De Jantar 10 Peças Ryo Maresia', vendedor: 'Oxford', loja_oficial: 'sim', estrelas: '4.9', vendas: '+1000',
       preco_pix: '254.91', preco_anterior: '329.89', desconto_pct: '22', link: 'https://meli.la/1Vs4Y8F',
       imagem: 'https://http2.mlstatic.com/D_NQ_NP_956800-MLA105087248712_012026-P.webp',
       mensagem: '🔥 *OFERTA DO DIA* 🔥\n\n🍽️ *Jogo De Jantar 10 Peças Ryo Maresia*\n\n🏪 Vendido por *Oxford* (Loja oficial ✅)\n⭐ 4.9 · +1000 vendidos\n\n~R$ 329,89~ 💰 *R$ 254,91 no Pix* (22% OFF)\n💳 ou R$ 299,90 em 6x R$ 49,98 sem juros\n🎟️ R$ 237,91 com cupom\n🚚 Frete grátis\n\n🛒 Compre aqui: https://meli.la/1Vs4Y8F' + MSG_RODAPE
     },
     {
-      id: 'of-002', criado_em: diasAtras(0, 20, 10), status: 'pendente', decidido_em: '', categoria_id: 'casa', grupos: ['g-casa', 'g-geral'],
+      id: 'of-002', criado_em: diasAtras(0, 20, 10), status: 'pendente', decidido_em: '', origem: 'grupo', categoria_id: 'casa', grupos: ['g-casa', 'g-geral'],
       produto: 'Cesto Roupa Bambu Retangular Dobrável Eps-3903 Com Tampa Alças 60l Bege', vendedor: '', loja_oficial: 'nao', estrelas: '4.7', vendas: '+10mil',
       preco_pix: '47.99', preco_anterior: '129.9', desconto_pct: '63', link: 'https://meli.la/2Rh9Xoq',
       imagem: 'https://http2.mlstatic.com/D_NQ_NP_838061-MLA106576671027_022026-P.webp',
       mensagem: '🔥 *OFERTA DO DIA* 🔥\n\n🧺 *Cesto Roupa Bambu Retangular Dobrável Eps-3903 Com Tampa Alças 60l Bege*\n\n⭐ 4.7 · +10mil vendidos\n\n~R$ 129,90~ 💰 *R$ 47,99* (63% OFF)\n🚚 Frete grátis\n\n🛒 Compre aqui: https://meli.la/2Rh9Xoq' + MSG_RODAPE
     },
     {
-      id: 'of-003', criado_em: diasAtras(0, 20, 12), status: 'pendente', decidido_em: '', categoria_id: 'casa', grupos: ['g-casa'],
+      id: 'of-003', criado_em: diasAtras(0, 20, 12), status: 'pendente', decidido_em: '', origem: 'bot', categoria_id: 'casa', grupos: ['g-casa'],
       produto: 'Frigideira de Cerâmica Luxena 24cm Antiaderente Para Indução e Fogão a Gás Não Gruda Sem Óleo Cor Cinza', vendedor: 'Alpha Ecom', loja_oficial: 'sim', estrelas: '4.8', vendas: '+1000',
       preco_pix: '59.9', preco_anterior: '149.9', desconto_pct: '60', link: 'https://meli.la/1CyugSc',
       imagem: 'https://http2.mlstatic.com/D_NQ_NP_603757-MLA115150743930_082026-P.webp',
@@ -55,7 +55,7 @@
   var publicacoes = [];
   historico.forEach(function (h, i) {
     var id = 'of-h' + (i + 1);
-    ofertas.push({ id: id, criado_em: diasAtras(h[2], h[3] - 2), status: 'sim', decidido_em: diasAtras(h[2], h[3] - 1),
+    ofertas.push({ id: id, origem: i % 3 ? 'bot' : 'grupo', criado_em: diasAtras(h[2], h[3] - 2), status: 'sim', decidido_em: diasAtras(h[2], h[3] - 1),
       categoria_id: (grupos.filter(function (g) { return g.id === h[1]; })[0] || {}).categoria_id || '', grupos: [h[1]],
       produto: h[0], vendedor: '', loja_oficial: 'nao', estrelas: '', vendas: '', preco_pix: '', preco_anterior: '', desconto_pct: '',
       link: '', imagem: '', mensagem: '*' + h[0] + '*' });
@@ -75,5 +75,17 @@
     }
   });
 
-  window.MOCK_DADOS = { categorias: categorias, grupos: grupos, ofertas: ofertas, publicacoes: publicacoes, eventos: eventos };
+  // O que o leitor de links "devolveria" para alguns links de exemplo (fictícios, só na demonstração).
+  var catalogoDemo = {
+    'https://meli.la/DEMO-GARRAFA': { produto: 'Garrafa Térmica Inox 1 Litro Parede Dupla', vendedor: 'Loja Exemplo', loja_oficial: 'sim', estrelas: '4.8', vendas: '+5mil',
+      preco_pix: '39.9', preco_anterior: '79.9', frete: 'Frete grátis', imagem: '', categoria_id: 'casa' },
+    'https://meli.la/DEMO-TENIS': { produto: 'Tênis Casual Masculino Lona', vendedor: '', loja_oficial: 'nao', estrelas: '4.5', vendas: '+500',
+      preco_pix: '149.9', preco_anterior: '', frete: '', imagem: '', categoria_id: 'tenis' },
+    'https://meli.la/DEMO-FONE': { produto: 'Fone de Ouvido Bluetooth com Microfone', vendedor: 'Loja Exemplo', loja_oficial: 'nao', estrelas: '4.3', vendas: '+1000',
+      preco_pix: '59.9', preco_anterior: '99.9', frete: 'Frete grátis', imagem: '', categoria_id: '' },
+    'https://meli.la/1CyugSc': { produto: 'Frigideira de Cerâmica Luxena 24cm Antiaderente Para Indução e Fogão a Gás Não Gruda Sem Óleo Cor Cinza', vendedor: 'Alpha Ecom', loja_oficial: 'sim',
+      estrelas: '4.8', vendas: '+1000', preco_pix: '59.9', preco_anterior: '149.9', frete: 'Frete grátis', imagem: 'https://http2.mlstatic.com/D_NQ_NP_603757-MLA115150743930_082026-P.webp', categoria_id: 'casa' }
+  };
+
+  window.MOCK_DADOS = { categorias: categorias, grupos: grupos, ofertas: ofertas, publicacoes: publicacoes, eventos: eventos, catalogoDemo: catalogoDemo };
 })();

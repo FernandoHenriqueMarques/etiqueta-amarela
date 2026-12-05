@@ -27,7 +27,8 @@ desconto_pct, parcelamento, preco_cupom, frete, link, imagem, mensagem`) +
 |---|---|---|
 | id | texto | |
 | criado_em | data | |
-| enviado_por | texto | curador |
+| origem | texto | `bot` · `grupo` (link mandado no grupo interno) · `painel` (colado no painel) |
+| enviado_por | texto | curador, quando a origem é `grupo` ou `painel` |
 | categoria_id | texto | |
 | status | texto | `pendente` · `sim` · `nao` |
 | decidido_em | data | |

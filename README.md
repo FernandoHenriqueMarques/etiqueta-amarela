@@ -7,7 +7,7 @@ Painel para aprovar ofertas de afiliado e publicá-las nos grupos de WhatsApp po
 - **Documentação:** `doc/PRD.md`, `doc/FeatureSpecs.md`, `doc/DataSpec.md`, `doc/Roadmap.md`.
 
 ## Telas
-Aprovar (a mensagem como sai no WhatsApp), Nova oferta, Categorias e grupos, Desempenho.
+Aprovar (a mensagem como sai no WhatsApp, com "+ Colar link" para entrada manual), Categorias e grupos, Desempenho.
 
 ## Legado da POC
 `apps-script/Code.gs` é a API da POC sobre Google Sheets. Será substituída pelo servidor

@@ -13,7 +13,8 @@ Decisão em aberto: onde roda a API.
 - A planilha + Apps Script da POC não dá conta de grupos, publicações e eventos; ela fica
   só como histórico.
 - [ ] Endpoints: ofertas (listar, criar, decidir, editar mensagem), categorias/grupos, métricas.
-- [ ] Extrator do Mercado Livre como endpoint (`tools/extrair-ml.py`).
+- [ ] Leitor de link do Mercado Livre como endpoint (`tools/extrair-ml.py`): dados + categoria sugerida.
+- [ ] Mapa categoria do Mercado Livre → nossa categoria.
 - [ ] Chave de acesso para os curadores.
 
 ## Fase 3 — Publicador e métricas de grupo
@@ -21,6 +22,10 @@ Decisão em aberto: onde roda a API.
   → imagem + mensagem no grupo via Evolution → grava `publicado_em`. Ritmo baixo e respeito ao `limite_dia`.
 - [ ] Webhook de entradas/saídas → `eventos_membros`; leitura periódica do total de membros.
 - [ ] Criar grupo pelo bot (Evolution `group/create` + convite) a partir do painel.
+
+## Fase 4 — Bot que escolhe ofertas
+- [ ] Bot busca ofertas (critérios: desconto real, loja oficial, avaliação, vendas, categoria) e põe na fila com `origem = bot`.
+- [ ] Desempenho por origem (bot × curadores) para calibrar o bot.
 
 ## Backlog
 - **Link curto próprio** por (oferta, grupo) com contagem de cliques; domínio a escolher;

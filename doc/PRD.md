@@ -11,6 +11,8 @@ funcionou.
 - **Membros dos grupos** não usam o painel: só recebem as mensagens e clicam nos links.
 
 ## Objetivos
+0. A fila de aprovação é alimentada principalmente por um **bot que escolhe ofertas**. A entrada
+   manual é exceção: só colar o link, o resto é lido e verificado automaticamente.
 1. Aprovar uma oferta olhando **a mensagem exatamente como sai no WhatsApp** (sem vitrine de loja).
 2. Organizar as ofertas por **categoria**, e cada categoria tem **o seu grupo de WhatsApp**
    (Casa, Tênis, Perfumes...). O **bot cria o grupo** a partir do nome e da categoria; a entrada

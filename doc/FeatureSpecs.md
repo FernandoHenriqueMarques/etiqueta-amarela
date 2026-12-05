@@ -1,12 +1,12 @@
 # FeatureSpecs — Painel Etiqueta Amarela
 
 O painel é feito pro celular, mas também funciona no computador. Tem uma barra inferior com
-4 abas: **Aprovar · Nova oferta · Grupos · Desempenho**.
+3 abas: **Aprovar · Grupos · Desempenho**.
 
 ## 1. Aprovar
 - Fila de ofertas `pendente`, **uma por vez**, mais antigas primeiro. Mostra "1 de N" e uma
   barra de progresso.
-- No topo, o **grupo de destino** (nome do grupo e da categoria, e quem enviou). "Trocar" muda
+- No topo, o **grupo de destino** (nome do grupo e da categoria, e a origem da oferta). "Trocar" muda
   o grupo para outro já cadastrado.
 - O conteúdo é a **bolha do WhatsApp, sempre inteira** (imagem completa + texto todo, nada recolhido
   nem coberto), com a formatação do WhatsApp (`*negrito*`, `_itálico_`, `~riscado~`, links).
@@ -18,19 +18,23 @@ O painel é feito pro celular, mas também funciona no computador. Tem uma barra
   - ou agendar: dia (Hoje / Amanhã / Outro dia) + horário (12:00 / 18:00 / 20:00 / Outro).
   - O botão final diz o que acontece: "Agendar para hoje, 20:00".
   - Avisa se o grupo já tem oferta no mesmo horário ou se passou do limite do dia (sem bloquear).
-- Fila vazia: "Tudo aprovado. Quando chegar oferta nova, ela aparece aqui." + botão para Nova oferta.
+- Fila vazia: "Tudo aprovado. Quando chegar oferta nova, ela aparece aqui." + botão "Colar link de uma oferta".
 - Acesso secundário a **Agendadas** e **Recusadas** (lista simples, com "Voltar para aprovar"
   enquanto não tiver sido publicada).
 
-## 2. Nova oferta
-- Campo **Link do produto** (Mercado Livre). Com o servidor ligado, busca nome, preço, preço
-  anterior, desconto, imagem, loja, estrelas e vendas (extrator em `tools/`, local). Em modo
-  demonstração, ou quando a busca falha, os campos são preenchidos à mão.
-- **Categoria** (chips) → define o grupo principal. "+ Nova" leva a Grupos.
-- **Grupos**: o da categoria vem marcado; dá pra marcar outros (ex.: Geral).
-  Cada grupo marcado vira uma publicação separada.
-- A **mensagem** é gerada a partir de um modelo (dá pra editar na aprovação).
-- **Mandar para aprovação** → cria a oferta como `pendente` na fila.
+## 2. Colar link (dentro de Aprovar, não é aba)
+A fonte principal da fila é o **bot que escolhe ofertas** (futuro breve). A entrada manual é a
+exceção: um botão **"+ Colar link"** no topo de Aprovar.
+- O curador informa **só o link** (meli.la ou mercadolivre.com.br). "Ler link" (ou Enter).
+- O servidor lê o produto (extrator do Mercado Livre) e preenche nome, preço, preço anterior,
+  desconto, loja (e se é oficial), estrelas, vendas, frete, imagem e **categoria sugerida**.
+- **Verificações** mostradas antes de mandar:
+  - bloqueiam: link que não é do Mercado Livre, produto ou preço não lidos, oferta **já na fila**;
+  - avisam: sem desconto real (preço anterior não é maior), sem imagem, já publicada/agendada
+    nos últimos 7 dias, categoria não reconhecida (aí o grupo é escolhido em "Trocar").
+- **Mandar para aprovação** → oferta `pendente` com `origem = painel`, mensagem montada pelo modelo,
+  grupo = o da categoria sugerida. Publicar sem grupo não é possível: "Sim" abre "Trocar".
+- Cada oferta mostra a origem na fila: escolhida pelo bot · enviada no grupo interno · colada no painel.
 - *(Backlog)* Cada grupo recebe um link curto próprio.
 
 ## 3. Grupos (categorias)

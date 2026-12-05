@@ -30,7 +30,7 @@
   /* Cabeçalho */
   .topo { background: var(--amarelo); color: #15233B; padding: 14px 16px 12px; position: sticky; top: 0; z-index: 5; }
   .topo-linha { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 32px; }
-  .titulo { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 20px; font-weight: 850; font-stretch: 75%; font-variation-settings: "wdth" 75; flex: 1 1 auto; }
+  .titulo { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 20px; font-weight: 850; font-stretch: 75%; font-variation-settings: "wdth" 75; flex: 1 1 auto; white-space: nowrap; }
   .selo-demo { font-size: 12px; font-weight: 700; background: rgba(21,35,59,.1); padding: 4px 8px; border-radius: 6px; white-space: nowrap; }
   .contador { font-weight: 700; white-space: nowrap; }
   .progresso { display: flex; gap: 4px; margin-top: 10px; }
@@ -39,6 +39,20 @@
   .sub { display: flex; gap: 4px; margin-top: 10px; overflow-x: auto; scrollbar-width: none; }
   .sub button { border: 0; background: rgba(21,35,59,.08); color: #15233B; border-radius: 999px; padding: 7px 12px; font-size: 13.5px; font-weight: 650; white-space: nowrap; }
   .sub button.on { background: #15233B; color: var(--amarelo); }
+  .btn-colar { border: 0; background: #15233B; color: #FFD21F; border-radius: 999px; min-height: 36px; padding: 0 14px; font-size: 14px; font-weight: 750; white-space: nowrap; }
+  .progresso-linha { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+  .progresso-linha .progresso { flex: 1 1 auto; margin-top: 0; }
+  .contador { font-size: 13.5px; }
+  .verificacoes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+  .verificacoes li { display: flex; align-items: center; gap: 8px; }
+  .verificacoes li.erro { color: var(--vermelho-texto); font-weight: 650; }
+  .verificacoes li.aviso { color: var(--alerta); font-weight: 600; }
+  .vf { width: 20px; height: 20px; border-radius: 50%; flex: none; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 900; color: #fff; }
+  .vf.ok { background: var(--verde); } .vf.aviso { background: #C77700; } .vf.erro { background: var(--vermelho); }
+  .item.lido { background: var(--chip); }
+  .exemplos { display: flex; flex-wrap: wrap; gap: 6px; }
+  .exemplo { border: 1px solid var(--linha); background: var(--cartao); border-radius: 8px; padding: 0 10px; min-height: 36px; font-size: 13px; color: var(--azul); font-weight: 600; }
+  .lendo { font-weight: 600; }
 
   main { flex: 1 1 auto; display: flex; flex-direction: column; }
   .conteudo { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
@@ -181,7 +195,6 @@
 </div>
 <nav class="abas" aria-label="Seções do painel"><div id="abas">
   <button data-aba="aprovar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Aprovar<span class="n" id="n-aprovar" hidden></span></button>
-  <button data-aba="nova"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nova oferta</button>
   <button data-aba="grupos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.4 3-5 6-5s5.4 1.6 6 5"/><path d="M16 5.2a3 3 0 0 1 0 5.6M18 14.4c1.7.7 2.7 2.2 3 4.6"/></svg>Grupos</button>
   <button data-aba="desempenho"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>Desempenho</button>
 </div></nav>
@@ -199,16 +212,14 @@
   var $ = function (id) { return document.getElementById(id); };
 
   var estado = {
-    aba: ler('ea_aba', 'aprovar'),
+    aba: ['aprovar', 'grupos', 'desempenho'].indexOf(ler('ea_aba', 'aprovar')) >= 0 ? ler('ea_aba', 'aprovar') : 'aprovar',
     filtroAprovar: 'pendente',
     indice: 0,
     editando: false,
     periodo: 7,
     grupoDesempenho: ler('ea_grupo', 'g-casa'),
-    nova: { categoria: '', grupos: {} },
     folhaClique: null
   };
-  var rascunho = {};
 
   // ---------- utilidades ----------
   function ler(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }
@@ -262,14 +273,16 @@
   }
 
   // ---------- Aprovar ----------
+  var ORIGEM = { bot: 'escolhida pelo bot', grupo: 'enviada no grupo interno', painel: 'colada no painel' };
   function telaAprovar() {
     var p = pendentes(), ag = agendadas(), rc = recusadas();
     var sub = '<div class="sub">' + [['pendente', 'Para aprovar (' + p.length + ')'], ['agendadas', 'Agendadas (' + ag.length + ')'], ['recusadas', 'Recusadas (' + rc.length + ')']].map(function (s) {
       return '<button data-filtro="' + s[0] + '" class="' + (estado.filtroAprovar === s[0] ? 'on' : '') + '" aria-pressed="' + (estado.filtroAprovar === s[0]) + '">' + esc(s[1]) + '</button>';
     }).join('') + '</div>';
+    var colar = '<button class="btn-colar" data-act="colar">+ Colar link</button>';
 
     if (estado.filtroAprovar === 'agendadas') {
-      $('topo').innerHTML = cabecalho('Aprovar', '', sub);
+      $('topo').innerHTML = cabecalho('Aprovar', colar, sub);
       $('main').innerHTML = '<div class="conteudo">' + (ag.length ? ag.map(function (pub) {
         var o = oferta(pub.oferta_id), g = grupo(pub.grupo_id);
         return '<div class="item">' + miniatura(o) + '<div class="txt"><div class="t1">' + esc(o.produto) + '</div><div class="t2">' + esc(g ? g.nome : '') + ' · sai ' + esc(quando(pub.agendado_para)) + '</div></div>' +
@@ -278,7 +291,7 @@
       return;
     }
     if (estado.filtroAprovar === 'recusadas') {
-      $('topo').innerHTML = cabecalho('Aprovar', '', sub);
+      $('topo').innerHTML = cabecalho('Aprovar', colar, sub);
       $('main').innerHTML = '<div class="conteudo">' + (rc.length ? rc.map(function (o) {
         return '<div class="item">' + miniatura(o) + '<div class="txt"><div class="t1">' + esc(o.produto) + '</div><div class="t2">Recusada ' + esc(quando(o.decidido_em)) + '</div></div>' +
           '<button class="btn-peq" data-act="reabrir" data-id="' + esc(o.id) + '">Voltar para aprovar</button></div>';
@@ -286,19 +299,19 @@
       return;
     }
     if (!p.length) {
-      $('topo').innerHTML = cabecalho('Aprovar', '', sub);
-      $('main').innerHTML = '<div class="vazio"><b>Tudo aprovado.</b>Quando chegar oferta nova, ela aparece aqui.<button class="btn btn-cheio" style="max-width:280px" data-ir="nova">Cadastrar nova oferta</button></div>';
+      $('topo').innerHTML = cabecalho('Aprovar', colar, sub);
+      $('main').innerHTML = '<div class="vazio"><b>Tudo aprovado.</b>Quando chegar oferta nova, ela aparece aqui.<button class="btn btn-cheio" style="max-width:280px" data-act="colar">Colar link de uma oferta</button></div>';
       return;
     }
     if (estado.indice >= p.length || estado.indice < 0) estado.indice = 0;
     var o = p[estado.indice];
-    var barras = p.length > 1 ? '<div class="progresso" aria-hidden="true">' + p.map(function (_, i) { return '<span class="' + (i <= estado.indice ? 'on' : '') + '"></span>'; }).join('') + '</div>' : '';
-    $('topo').innerHTML = cabecalho('Para aprovar', '<span class="contador">' + (estado.indice + 1) + ' de ' + p.length + '</span>', sub + barras);
+    var barras = '<div class="progresso-linha"><div class="progresso" aria-hidden="true">' + p.map(function (_, i) { return '<span class="' + (i <= estado.indice ? 'on' : '') + '"></span>'; }).join('') + '</div><span class="contador">' + (estado.indice + 1) + ' de ' + p.length + '</span></div>';
+    $('topo').innerHTML = cabecalho('Aprovar', colar, sub + barras);
 
     var gs = (o.grupos || []).map(grupo).filter(Boolean), g0 = gs[0], cat = categoria(o.categoria_id);
     var destino = '<div class="destino"><span class="avatar" aria-hidden="true">' + esc(iniciais(g0 ? g0.nome : '')) + '</span><div class="info">' +
       '<div class="nome">' + (g0 ? esc(g0.nome) : 'Sem grupo') + (gs.length > 1 ? ' + ' + (gs.length - 1) + (gs.length > 2 ? ' grupos' : ' grupo') : '') + '</div>' +
-      '<div class="det">' + (cat ? 'Categoria ' + esc(cat.nome) : 'Sem categoria') + (o.enviado_por ? ', enviada por ' + esc(o.enviado_por) : '') + ' · chegou ' + esc(quando(o.criado_em)) + '</div></div>' +
+      '<div class="det">' + (cat ? 'Categoria ' + esc(cat.nome) : 'Sem categoria') + (ORIGEM[o.origem] ? ', ' + ORIGEM[o.origem] : '') + ' · chegou ' + esc(quando(o.criado_em)) + '</div></div>' +
       '<button class="link-btn" data-act="trocar">Trocar</button></div>';
 
     var img = safeUrl(o.imagem);
@@ -396,68 +409,100 @@
   }
   function fecharFolha() { $('folha').innerHTML = ''; estado.folhaClique = null; }
 
-  // ---------- Nova oferta ----------
+  // ---------- Colar link (entrada manual) ----------
   function gerarMensagem(n) {
     var l = ['🔥 *OFERTA DO DIA* 🔥', '', '*' + n.produto + '*'];
     if (n.vendedor) { l.push(''); l.push('🏪 Vendido por *' + n.vendedor + '*' + (n.loja_oficial === 'sim' ? ' (Loja oficial ✅)' : '')); }
+    if (n.estrelas || n.vendas) l.push('⭐ ' + [n.estrelas, n.vendas ? n.vendas + ' vendidos' : ''].filter(Boolean).join(' · '));
     l.push('');
     l.push((n.preco_anterior ? '~' + brl(n.preco_anterior) + '~ ' : '') + '💰 *' + brl(n.preco_pix) + '*' + (n.desconto_pct ? ' (' + n.desconto_pct + '% OFF)' : ''));
-    if (n.frete) l.push('🚚 Frete grátis');
+    if (n.frete) l.push('🚚 ' + n.frete);
     l.push(''); l.push('🛒 Compre aqui: ' + n.link); l.push('');
     l.push('_Preço e estoque podem mudar a qualquer momento. Confira no site antes de comprar._');
     return l.join('\n');
   }
 
-  function telaNova() {
-    $('topo').innerHTML = cabecalho('Nova oferta');
-    var n = estado.nova;
-    $('main').innerHTML = '<form class="conteudo" id="form-nova" novalidate>' +
-      '<div class="campo"><label for="n-link">Link do produto</label><input type="url" id="n-link" inputmode="url" placeholder="https://meli.la/..." autocomplete="off">' +
-        '<p class="ajuda">' + (API ? 'Os dados do produto são buscados a partir do link.' : 'Na demonstração, preencha os dados abaixo. Com o servidor ligado, eles virão do link.') + '</p></div>' +
-      '<div class="campo"><label for="n-produto">Nome do produto</label><input type="text" id="n-produto" autocomplete="off"></div>' +
-      '<div class="dupla"><div class="campo"><label for="n-preco">Preço (R$)</label><input type="number" id="n-preco" inputmode="decimal" step="0.01" min="0"></div>' +
-        '<div class="campo"><label for="n-antes">Preço antes (R$)</label><input type="number" id="n-antes" inputmode="decimal" step="0.01" min="0"></div></div>' +
-      '<div class="campo"><label for="n-loja">Loja (opcional)</label><input type="text" id="n-loja" autocomplete="off"></div>' +
-      '<div class="campo"><label for="n-img">Link da imagem (opcional)</label><input type="url" id="n-img" autocomplete="off"></div>' +
-      '<label class="marca-check"><input type="checkbox" id="n-oficial"> Loja oficial</label>' +
-      '<label class="marca-check"><input type="checkbox" id="n-frete" checked> Frete grátis</label>' +
-      '<div class="campo"><span class="rotulo">Categoria</span><div class="chips">' +
-        D.categorias.map(function (c) { return '<button type="button" class="chip' + (n.categoria === c.id ? ' on' : '') + '" aria-pressed="' + (n.categoria === c.id) + '" data-cat="' + esc(c.id) + '">' + esc(c.nome) + '</button>'; }).join('') +
-        '<button type="button" class="chip novo" data-ir="grupos">+ Nova</button></div></div>' +
-      '<div class="campo"><span class="rotulo">Grupos</span><div class="caixa">' + D.grupos.map(function (g) {
-        return '<label class="check"><input type="checkbox" data-grupo="' + esc(g.id) + '"' + (n.grupos[g.id] ? ' checked' : '') + '><span><span class="t1">' + esc(g.nome) + '</span><br><span class="t2">' + milhar(g.membros) + ' membros</span></span></label>';
-      }).join('') + '</div><p class="ajuda">A oferta sai em cada grupo marcado. O link curto por grupo, para contar cliques, vem depois.</p></div>' +
-      '<p class="ajuda erro" id="n-erro" hidden></p>' +
-      '<button type="submit" class="btn btn-cheio">Mandar para aprovação</button></form>';
-    restaurarRascunho();
+  var LINK_ML = /^https:\/\/(meli\.la|(www\.|produto\.)?mercadolivre\.com\.br)\/\S+$/i;
+
+  // Lê os dados do produto a partir do link. Com servidor: extrator do Mercado Livre.
+  // Na demonstração: catálogo fixo de links de exemplo (mock-dados.js).
+  function lerProduto(link) {
+    if (API) return fetch(API + '?action=ler&link=' + encodeURIComponent(link)).then(function (r) { return r.json(); }).then(function (d) { if (!d.ok) throw new Error(d.erro || 'falha'); return d.produto; });
+    return new Promise(function (ok, falha) {
+      setTimeout(function () { var p = D.catalogoDemo[link]; if (p) ok(JSON.parse(JSON.stringify(p))); else falha(new Error('nao_encontrado')); }, 900);
+    });
   }
 
-  var CAMPOS_TEXTO = ['n-link', 'n-produto', 'n-preco', 'n-antes', 'n-loja', 'n-img'], CAMPOS_CHECK = ['n-oficial', 'n-frete'];
-  function guardarRascunho() {
-    CAMPOS_TEXTO.forEach(function (id) { if ($(id)) rascunho[id] = $(id).value; });
-    CAMPOS_CHECK.forEach(function (id) { if ($(id)) rascunho[id] = $(id).checked; });
-  }
-  function restaurarRascunho() {
-    Object.keys(rascunho).forEach(function (id) { var el = $(id); if (!el) return; if (typeof rascunho[id] === 'boolean') el.checked = rascunho[id]; else el.value = rascunho[id]; });
+  function verificar(link, p) {
+    var v = [];
+    var na_fila = D.ofertas.filter(function (o) { return o.link === link && o.status === 'pendente'; })[0];
+    var recente = D.publicacoes.filter(function (pub) { var o = oferta(pub.oferta_id); return o && o.link === link && (pub.publicado_em || pub.agendado_para) >= desdeDias(7); })[0];
+    var preco = num(p.preco_pix), antes = num(p.preco_anterior);
+    var g = grupoDaCategoria(p.categoria_id), cat = categoria(p.categoria_id);
+    v.push({ nivel: 'ok', t: 'Link do Mercado Livre' });
+    v.push({ nivel: p.produto ? 'ok' : 'erro', t: p.produto ? 'Produto encontrado' : 'Não deu pra ler o nome do produto' });
+    v.push({ nivel: preco > 0 ? 'ok' : 'erro', t: preco > 0 ? 'Preço lido: ' + brl(preco) : 'Não deu pra ler o preço' });
+    if (preco > 0) v.push(antes > preco ? { nivel: 'ok', t: 'Desconto real: ' + Math.round((1 - preco / antes) * 100) + '% (de ' + brl(antes) + ')' } : { nivel: 'aviso', t: 'Sem desconto: não há preço anterior maior que o atual' });
+    v.push(safeUrl(p.imagem) ? { nivel: 'ok', t: 'Imagem encontrada' } : { nivel: 'aviso', t: 'Sem imagem: a mensagem sai só com texto' });
+    if (na_fila) v.push({ nivel: 'erro', t: 'Essa oferta já está na fila de aprovação' });
+    else if (recente) v.push({ nivel: 'aviso', t: 'Já saiu ou está agendada em ' + (grupo(recente.grupo_id) || {}).nome + ' (' + quando(recente.publicado_em || recente.agendado_para) + ')' });
+    v.push(g ? { nivel: 'ok', t: 'Vai para ' + g.nome + (cat ? ' (categoria ' + cat.nome + ')' : '') } : { nivel: 'aviso', t: 'Categoria não reconhecida: escolha o grupo na aprovação' });
+    return v;
   }
 
-  function salvarNova() {
-    var v = function (id) { return $(id).value.trim(); };
-    var err = $('n-erro');
-    var link = v('n-link'), produto = v('n-produto'), preco = v('n-preco'), antes = v('n-antes');
-    var gsel = Object.keys(estado.nova.grupos).filter(function (k) { return estado.nova.grupos[k]; });
-    var falta = !/^https:\/\//.test(link) ? 'Informe o link do produto (começando com https://).' : !produto ? 'Informe o nome do produto.' :
-      isNaN(num(preco)) ? 'Informe o preço.' : !gsel.length ? 'Marque pelo menos um grupo.' : '';
-    if (falta) { err.textContent = falta; err.hidden = false; return; }
-    var desc = !isNaN(num(antes)) && num(antes) > num(preco) ? String(Math.round((1 - num(preco) / num(antes)) * 100)) : '';
-    var o = { id: 'of-' + Date.now(), criado_em: agora(), status: 'pendente', decidido_em: '', categoria_id: estado.nova.categoria, grupos: gsel,
-      produto: produto, vendedor: v('n-loja'), loja_oficial: $('n-oficial').checked ? 'sim' : 'nao', estrelas: '', vendas: '',
-      preco_pix: preco, preco_anterior: desc ? antes : '', desconto_pct: desc, frete: $('n-frete').checked ? 'Frete grátis' : '', link: link, imagem: safeUrl(v('n-img')) };
-    o.mensagem = gerarMensagem(o);
-    D.ofertas.push(o);
-    estado.nova = { categoria: '', grupos: {} }; rascunho = {};
-    estado.filtroAprovar = 'pendente'; estado.indice = pendentes().indexOf(o);
-    irPara('aprovar'); toast('Oferta na fila de aprovação');
+  function folhaColarLink() {
+    var f = { link: '', estado: 'vazio', produto: null, erro: '' };
+    var exemplos = Object.keys(D.catalogoDemo || {});
+    var ICONE = { ok: '<span class="vf ok" aria-label="ok">✓</span>', aviso: '<span class="vf aviso" aria-label="atenção">!</span>', erro: '<span class="vf erro" aria-label="problema">✕</span>' };
+    function desenhar() {
+      var corpo = '';
+      if (f.estado === 'lendo') corpo = '<p class="ajuda lendo">Lendo o produto no Mercado Livre…</p>';
+      if (f.estado === 'erro') corpo = '<p class="ajuda erro">' + esc(f.erro) + '</p>';
+      var bloqueia = true;
+      if (f.estado === 'lido') {
+        var p = f.produto, v = verificar(f.link, p);
+        bloqueia = v.some(function (x) { return x.nivel === 'erro'; });
+        corpo = '<div class="item lido">' + miniatura(p) + '<div class="txt"><div class="t1">' + esc(p.produto || 'Produto sem nome') + '</div><div class="t2">' +
+          (p.preco_anterior ? '<s>' + brl(p.preco_anterior) + '</s> ' : '') + '<b>' + esc(brl(p.preco_pix)) + '</b>' + (p.vendedor ? ' · ' + esc(p.vendedor) + (p.loja_oficial === 'sim' ? ' (oficial)' : '') : '') + '</div></div></div>' +
+          '<ul class="verificacoes">' + v.map(function (x) { return '<li class="' + x.nivel + '">' + ICONE[x.nivel] + esc(x.t) + '</li>'; }).join('') + '</ul>';
+      }
+      abrirFolha('<span class="alca"></span><h2 id="folha-titulo">Adicionar oferta pelo link</h2>' +
+        '<div class="campo"><label for="l-link">Link do produto</label><div class="linha-btns"><input type="url" id="l-link" inputmode="url" placeholder="https://meli.la/..." autocomplete="off" value="' + esc(f.link) + '" style="flex:1 1 auto;min-width:0">' +
+          '<button class="btn btn-neutro" style="flex:none;min-height:48px" data-f="ler"' + (f.estado === 'lendo' ? ' disabled' : '') + '>Ler link</button></div>' +
+          '<p class="ajuda">Nome, preço, desconto, loja e imagem vêm do link. A mensagem é montada sozinha.</p></div>' +
+        (!API && exemplos.length && f.estado !== 'lido' ? '<div class="campo"><span class="ajuda">Demonstração: só estes links de exemplo funcionam.</span><div class="exemplos">' + exemplos.map(function (l) { return '<button class="exemplo" data-exemplo="' + esc(l) + '">' + esc(l.replace('https://', '')) + '</button>'; }).join('') + '</div></div>' : '') +
+        corpo +
+        '<div class="linha-btns"><button class="btn btn-neutro" data-f="cancelar">Cancelar</button><button class="btn btn-cheio" style="flex:1.6 1 0" data-f="mandar"' + (bloqueia ? ' disabled' : '') + '>Mandar para aprovação</button></div>');
+      var inp = $('l-link');
+      inp.addEventListener('input', function () { f.link = inp.value.trim(); if (f.estado !== 'vazio' && f.estado !== 'lendo') { f.estado = 'vazio'; desenhar(); $('l-link').focus(); } });
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); ler(); } });
+    }
+    function ler() {
+      f.link = ($('l-link').value || '').trim();
+      if (!LINK_ML.test(f.link)) { f.estado = 'erro'; f.erro = 'Cole um link do Mercado Livre (meli.la ou mercadolivre.com.br).'; return desenhar(); }
+      f.estado = 'lendo'; desenhar();
+      lerProduto(f.link).then(function (p) { f.produto = p; f.estado = 'lido'; desenhar(); },
+        function () { f.estado = 'erro'; f.erro = API ? 'Não deu pra ler esse produto. Confira se o link abre a página do produto.' : 'Esse link não está entre os exemplos da demonstração.'; desenhar(); });
+    }
+    function mandar() {
+      var p = f.produto, g = grupoDaCategoria(p.categoria_id);
+      var antes = num(p.preco_anterior), preco = num(p.preco_pix);
+      var o = { id: 'of-' + Date.now(), criado_em: agora(), status: 'pendente', decidido_em: '', origem: 'painel', categoria_id: p.categoria_id || '', grupos: g ? [g.id] : [],
+        produto: p.produto, vendedor: p.vendedor || '', loja_oficial: p.loja_oficial || 'nao', estrelas: p.estrelas || '', vendas: p.vendas || '',
+        preco_pix: p.preco_pix, preco_anterior: antes > preco ? p.preco_anterior : '', desconto_pct: antes > preco ? String(Math.round((1 - preco / antes) * 100)) : '',
+        frete: p.frete || '', link: f.link, imagem: safeUrl(p.imagem) };
+      o.mensagem = gerarMensagem(o);
+      D.ofertas.push(o);
+      estado.filtroAprovar = 'pendente'; estado.indice = pendentes().indexOf(o);
+      fecharFolha(); toast('Oferta na fila de aprovação'); render();
+    }
+    estado.folhaClique = function (b) {
+      if (b.hasAttribute('data-exemplo')) { $('l-link').value = b.getAttribute('data-exemplo'); return ler(); }
+      var a = b.getAttribute('data-f');
+      if (a === 'cancelar') fecharFolha(); else if (a === 'ler') ler(); else if (a === 'mandar') mandar();
+    };
+    desenhar();
+    setTimeout(function () { var i = $('l-link'); if (i) i.focus(); }, 50);
   }
 
   // ---------- Grupos ----------
@@ -553,7 +598,6 @@
 
   // ---------- navegação ----------
   function irPara(aba) {
-    if (estado.aba === 'nova') guardarRascunho();
     estado.aba = aba; estado.editando = false; gravar('ea_aba', aba); fecharFolha(); render(); window.scrollTo(0, 0);
   }
 
@@ -564,7 +608,7 @@
       var on = b.getAttribute('data-aba') === estado.aba; b.classList.toggle('on', on);
       if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
-    ({ aprovar: telaAprovar, nova: telaNova, grupos: telaGrupos, desempenho: telaDesempenho }[estado.aba] || telaAprovar)();
+    ({ aprovar: telaAprovar, grupos: telaGrupos, desempenho: telaDesempenho }[estado.aba] || telaAprovar)();
   }
 
   $('abas').addEventListener('click', function (e) { var b = e.target.closest('button[data-aba]'); if (b) irPara(b.getAttribute('data-aba')); });
@@ -577,18 +621,12 @@
     if (b.hasAttribute('data-filtro')) { estado.filtroAprovar = b.getAttribute('data-filtro'); estado.editando = false; return render(); }
     if (b.hasAttribute('data-periodo')) { estado.periodo = +b.getAttribute('data-periodo'); return render(); }
     if (b.hasAttribute('data-grupo-d')) { estado.grupoDesempenho = b.getAttribute('data-grupo-d'); gravar('ea_grupo', estado.grupoDesempenho); return render(); }
-    if (b.hasAttribute('data-cat')) {
-      var cid = b.getAttribute('data-cat'), gc = grupoDaCategoria(cid), ant = grupoDaCategoria(estado.nova.categoria);
-      guardarRascunho();
-      if (ant) delete estado.nova.grupos[ant.id];
-      estado.nova.categoria = cid; if (gc) estado.nova.grupos[gc.id] = true;
-      return telaNova();
-    }
     var act = b.getAttribute('data-act'); if (!act) return;
     var o = pendentes()[estado.indice];
     switch (act) {
       case 'nao': o.status = 'nao'; o.decidido_em = agora(); toast('Recusada'); render(); break;
-      case 'sim': folhaAgendar(o); break;
+      case 'sim': if (!(o.grupos || []).length) { toast('Escolha o grupo antes de publicar'); folhaTrocar(o); } else folhaAgendar(o); break;
+      case 'colar': folhaColarLink(); break;
       case 'trocar': folhaTrocar(o); break;
       case 'editar': estado.editando = true; render(); $('txt-msg').focus(); break;
       case 'cancelar-edicao': estado.editando = false; render(); break;
@@ -607,10 +645,6 @@
     }
   });
 
-  document.addEventListener('change', function (e) {
-    var i = e.target; if (i.hasAttribute && i.hasAttribute('data-grupo')) estado.nova.grupos[i.getAttribute('data-grupo')] = i.checked;
-  });
-  document.addEventListener('submit', function (e) { if (e.target.id === 'form-nova') { e.preventDefault(); salvarNova(); } });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('veu')) fecharFolha(); });
 
   render();
