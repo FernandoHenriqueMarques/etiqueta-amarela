@@ -1,0 +1,52 @@
+# FeatureSpecs — Painel Etiqueta Amarela
+
+O painel é feito pro celular, mas também funciona no computador. Tem uma barra inferior com
+4 abas: **Aprovar · Nova oferta · Grupos · Desempenho**.
+
+## 1. Aprovar
+- Fila de ofertas `pendente`, **uma por vez**, mais antigas primeiro. Mostra "1 de N" e uma
+  barra de progresso.
+- No topo, o **grupo de destino** (nome do grupo e da categoria, e quem enviou). "Trocar" muda
+  o grupo para outro já cadastrado.
+- O conteúdo é a **bolha do WhatsApp**: imagem + texto com a formatação do WhatsApp
+  (`*negrito*`, `_itálico_`, `~riscado~`, links).
+- **Editar mensagem**: abre o texto para edição, salva e a prévia atualiza.
+- **Não** → recusa e vai pra próxima.
+- **Sim, publicar** → abre a folha "Quando publicar no grupo?":
+  - **Enviar agora** (destaque, verde).
+  - ou agendar: dia (Hoje / Amanhã / Outro dia) + horário (12:00 / 18:00 / 20:00 / Outro).
+  - O botão final diz o que acontece: "Agendar para hoje, 20:00".
+  - Avisa se o grupo já tem oferta no mesmo horário ou se passou do limite do dia (sem bloquear).
+- Fila vazia: "Tudo aprovado. Quando chegar oferta nova, ela aparece aqui." + botão para Nova oferta.
+- Acesso secundário a **Agendadas** e **Recusadas** (lista simples, com "Voltar para aprovar"
+  enquanto não tiver sido publicada).
+
+## 2. Nova oferta
+- Campo **Link do produto** (Mercado Livre). Com o servidor ligado, busca nome, preço, preço
+  anterior, desconto, imagem, loja, estrelas e vendas (extrator em `tools/`, local). Em modo
+  demonstração, ou quando a busca falha, os campos são preenchidos à mão.
+- **Categoria** (chips) → define o grupo principal. "+ Nova" leva a Grupos.
+- **Grupos**: o da categoria vem marcado; dá pra marcar outros (ex.: Geral).
+  Cada grupo marcado vira uma publicação separada.
+- A **mensagem** é gerada a partir de um modelo (dá pra editar na aprovação).
+- **Mandar para aprovação** → cria a oferta como `pendente` na fila.
+- *(Backlog)* Cada grupo recebe um link curto próprio.
+
+## 3. Grupos (categorias)
+- Lista de categorias. Cada uma tem 1 grupo e mostra membros, saldo da semana (entraram − saíram)
+  e ofertas publicadas na semana. Destaca "Perdendo membros" quando o saldo é negativo.
+- **+ Nova categoria e grupo**: nome da categoria, nome do grupo, link de convite e limite de
+  ofertas por dia (padrão 5). O grupo é criado no WhatsApp pelos sócios. O vínculo com o grupo
+  real (ID) é feito pelo servidor.
+- Tocar numa categoria → Desempenho daquele grupo.
+- **Copiar link de convite** em cada grupo.
+
+## 4. Desempenho (por grupo)
+- Período: 7 dias / 30 dias / Tudo.
+- Indicadores: **Membros** (entraram / saíram), **Ofertas publicadas** (média por dia),
+  **Cliques** e **cliques por oferta** quando houver link curto (até lá: "Chega com o link curto"),
+  e **Comissão** ("Importar relatório do ML", futuro).
+- **Saídas após publicação**: quantas pessoas saíram até 1 h depois de cada publicação. Serve
+  como sinal de que a oferta ou a frequência incomodou.
+- **Últimas publicadas** do grupo (com cliques quando houver link curto).
+- Com o link curto: cliques por horário (melhor horário) e as ofertas com mais cliques.

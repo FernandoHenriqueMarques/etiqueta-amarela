@@ -1,0 +1,31 @@
+# Roadmap — Etiqueta Amarela
+
+## Fase 1 — Painel v2 (front) em modo demonstração
+- [ ] 4 abas (Aprovar, Nova oferta, Grupos, Desempenho) conforme o canvas "Painel v2".
+- [ ] Dados de exemplo; as mudanças ficam só no navegador.
+- [ ] Publicado no GitHub Pages para validação.
+
+## Fase 2 — Servidor e banco
+Decisão em aberto: onde roda a API.
+- Recomendação: API própria (FastAPI + SQLite, mesmo padrão do KidsFlix) no MAC MINI SERVER
+  para validar, exposta em HTTPS. O site no GitHub Pages é HTTPS e não pode chamar `http://` da
+  rede de casa. Depois, a mesma API vai pra nuvem em produção.
+- A planilha + Apps Script da POC não dá conta de grupos, publicações e eventos; ela fica
+  só como histórico.
+- [ ] Endpoints: ofertas (listar, criar, decidir, editar mensagem), categorias/grupos, métricas.
+- [ ] Extrator do Mercado Livre como endpoint (`tools/extrair-ml.py`).
+- [ ] Chave de acesso para os curadores.
+
+## Fase 3 — Publicador e métricas de grupo
+- [ ] Publicador no servidor: publicações vencidas (`agendado_para <= agora`, sem `publicado_em`)
+  → imagem + mensagem no grupo via Evolution → grava `publicado_em`. Ritmo baixo e respeito ao `limite_dia`.
+- [ ] Webhook de entradas/saídas → `eventos_membros`; leitura periódica do total de membros.
+- [ ] Criar os grupos por categoria no WhatsApp (sócios) e cadastrar no painel com o convite.
+
+## Backlog
+- **Link curto próprio** por (oferta, grupo) com contagem de cliques; domínio a escolher;
+  prévia do link (foto/nome do produto) servida pelo redirecionador.
+- Cliques por horário, melhor horário por categoria, desempenho por loja e por faixa de desconto.
+- Captar automaticamente os links que os sócios mandam no grupo interno.
+- Importar relatório de comissões do Mercado Livre.
+- Desempenho por curador (quem trouxe, quantas aprovadas, cliques).
