@@ -1,0 +1,5 @@
+CLAUDE.local.md
+*.local
+.DS_Store
+CLAUDE.md
+tools/

@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#FFD21F">
+<title>Etiqueta Amarela · Curadoria</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --amarelo: #FFD21F; --amarelo-escuro: #E8B800;
+    --tinta: #15233B; --tinta-suave: #5B667A;
+    --fundo: #E9ECF0; --cartao: #FFFFFF; --linha: #D5DAE1; --chip: #F1F3F6;
+    --vermelho: #D7362B; --vermelho-suave: #FBE7E5;
+    --verde: #0E8A4F; --verde-suave: #E2F4EA;
+    --azul: #1D5FD1; --azul-suave: #E3ECFB;
+    --chat: #EFEAE2; --bolha: #D9FDD3; --bolha-tinta: #111B21; --bolha-meta: #667781; --link: #027EB5;
+    --sombra: 0 1px 2px rgba(21,35,59,.08), 0 4px 14px rgba(21,35,59,.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --tinta: #E8ECF3; --tinta-suave: #97A3B6;
+      --fundo: #0D1524; --cartao: #16213A; --linha: #26334D; --chip: #1E2A44;
+      --vermelho: #FF6B5E; --vermelho-suave: #3A1E24;
+      --verde: #3CCB86; --verde-suave: #143326;
+      --azul: #6EA2FF; --azul-suave: #1A2B4D;
+      --chat: #0B141A; --bolha: #005C4B; --bolha-tinta: #E9EDEF; --bolha-meta: #B5D3CB; --link: #53BDEB;
+      --sombra: 0 1px 2px rgba(0,0,0,.3);
+    }
+    .b-sim { background: var(--amarelo) !important; color: #15233B !important; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fundo); color: var(--tinta);
+    font: 15px/1.45 "Archivo", system-ui, sans-serif; font-variation-settings: "wdth" 100; }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+
+  /* Cabeçalho */
+  header { background: var(--amarelo); color: #15233B; }
+  .topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0 12px; }
+  .marca { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 20px; font-weight: 850;
+    font-stretch: 75%; font-variation-settings: "wdth" 75; letter-spacing: -.01em; line-height: 1; }
+  .marca svg { flex: none; }
+  .marca small { display: block; font-size: 13px; font-weight: 500; font-variation-settings: "wdth" 100; letter-spacing: 0; margin-top: 3px; opacity: .75; }
+  .btn-atualizar { background: rgba(21,35,59,.08); border: 0; border-radius: 999px; padding: 8px 14px; font-size: 14px; font-weight: 600; cursor: pointer; color: #15233B; }
+  .btn-atualizar:hover { background: rgba(21,35,59,.14); }
+  nav { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+  nav button { background: none; border: 0; padding: 10px 14px 12px; font-size: 15px; font-weight: 650; cursor: pointer; white-space: nowrap;
+    color: rgba(21,35,59,.65); border-radius: 10px 10px 0 0; }
+  nav button.on { background: var(--fundo); color: var(--tinta); }
+  nav .n { display: inline-block; min-width: 22px; padding: 1px 7px; margin-left: 6px; border-radius: 999px; font-size: 12.5px; text-align: center;
+    background: rgba(21,35,59,.12); font-variant-numeric: tabular-nums; }
+  nav button.on .n { background: var(--amarelo); color: #15233B; }
+
+  .barra { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 18px 0 6px; }
+  .barra .dica { color: var(--tinta-suave); font-size: 14px; }
+  .seg { display: inline-flex; background: var(--chip); border: 1px solid var(--linha); border-radius: 10px; padding: 3px; }
+  .seg button { border: 0; background: none; color: var(--tinta-suave); font-size: 13.5px; font-weight: 600; padding: 6px 12px; border-radius: 7px; cursor: pointer; }
+  .seg button.on { background: var(--cartao); color: var(--tinta); box-shadow: var(--sombra); }
+  .aviso { display: flex; gap: 10px; align-items: center; background: var(--cartao); border: 1px dashed var(--amarelo-escuro); border-radius: 10px;
+    padding: 10px 12px; font-size: 14px; margin-top: 16px; }
+  .aviso::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--amarelo-escuro); }
+  .vazio { color: var(--tinta-suave); text-align: center; padding: 56px 8px; grid-column: 1 / -1; }
+
+  .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; padding: 12px 0 48px; align-items: start; }
+
+  /* Cartão da oferta */
+  .oferta { background: var(--cartao); border: 1px solid var(--linha); border-radius: 16px; box-shadow: var(--sombra);
+    display: flex; flex-direction: column; overflow: hidden; }
+  .oferta.foco { border-color: var(--azul); box-shadow: 0 0 0 3px var(--azul-suave); }
+  .foto { position: relative; background: #fff; height: 210px; border-bottom: 1px solid var(--linha); }
+  .foto img { width: 100%; height: 100%; object-fit: contain; padding: 14px 14px 36px; display: block; }
+
+  /* A etiqueta amarela — o elemento da marca */
+  .etiqueta { position: absolute; left: 10px; bottom: -22px; filter: drop-shadow(0 2px 3px rgba(21,35,59,.25)); transform: rotate(-3deg); transform-origin: left center; z-index: 1; }
+  .etiqueta-corpo { position: relative; background: var(--amarelo); color: #15233B; padding: 7px 16px 8px 30px; line-height: 1;
+    clip-path: polygon(16px 0, 100% 0, 100% 100%, 16px 100%, 0 50%); }
+  .etiqueta-corpo::before { content: ""; position: absolute; left: 11px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%;
+    background: var(--cartao); box-shadow: inset 0 1px 1px rgba(0,0,0,.25); }
+  .etiqueta .de { display: block; font-size: 12px; font-weight: 600; text-decoration: line-through; text-decoration-color: var(--vermelho); text-decoration-thickness: 2px; opacity: .8; }
+  .etiqueta .por { display: block; font-size: 32px; font-weight: 900; font-variation-settings: "wdth" 62; letter-spacing: -.01em; font-variant-numeric: tabular-nums; margin-top: 2px; }
+  .etiqueta .por sup { font-size: 13px; font-weight: 800; vertical-align: 13px; margin-right: 2px; font-variation-settings: "wdth" 100; }
+  .etiqueta .por .cent { font-size: 18px; vertical-align: 11px; }
+  .etiqueta .pix { display: block; font-size: 11.5px; font-weight: 700; margin-top: 1px; }
+  .selo { position: absolute; right: 12px; top: 12px; width: 54px; height: 54px; border-radius: 50%; background: var(--vermelho); color: #fff;
+    display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 900; font-variation-settings: "wdth" 70; transform: rotate(10deg); }
+
+  .corpo { padding: 34px 16px 4px; }
+  .nome { font-weight: 650; font-size: 15px; line-height: 1.3; margin: 0;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .preco-lista { display: none; }
+  .fatos { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .fatos li { background: var(--chip); border-radius: 6px; padding: 3px 8px; font-size: 13px; white-space: nowrap; }
+  .fatos li.ok { background: var(--verde-suave); color: var(--verde); font-weight: 600; }
+  .fatos li.atencao { background: var(--vermelho-suave); color: var(--vermelho); font-weight: 600; }
+  .chegou { display: block; color: var(--tinta-suave); font-size: 12.5px; margin-top: 10px; }
+
+  /* Prévia do WhatsApp */
+  .ver-previa { display: flex; align-items: center; justify-content: space-between; width: calc(100% - 32px); margin: 12px 16px 0;
+    background: none; border: 1px solid var(--linha); border-radius: 10px; padding: 9px 12px; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .ver-previa:hover { background: var(--chip); }
+  .ver-previa .seta { transition: transform .2s; }
+  .oferta.aberta .ver-previa { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+  .oferta.aberta .ver-previa .seta { transform: rotate(180deg); }
+  .chat { display: none; margin: 0 16px; background: var(--chat); padding: 12px 10px 12px 12px; border: 1px solid var(--linha); border-top: 0; border-radius: 0 0 10px 10px; }
+  .oferta.aberta .chat { display: flex; justify-content: flex-end; }
+  .bolha { background: var(--bolha); color: var(--bolha-tinta); border-radius: 8px 0 8px 8px; padding: 4px 4px 6px;
+    width: 100%; max-width: 330px; position: relative; box-shadow: 0 1px .5px rgba(11,20,26,.13);
+    font: 14.2px/19px "Segoe UI", Helvetica, Arial, sans-serif; }
+  .bolha::after { content: ""; position: absolute; top: 0; right: -8px; border-left: 8px solid var(--bolha); border-bottom: 10px solid transparent; }
+  .bolha img { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: contain; background: #fff; border-radius: 6px; }
+  .legenda { padding: 6px 6px 0; white-space: pre-wrap; word-wrap: break-word; }
+  .legenda a { color: var(--link); text-decoration: none; }
+  .meta { text-align: right; font-size: 11px; color: var(--bolha-meta); padding: 2px 6px 0; }
+
+  /* Situação e ações */
+  .situacao { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 14px 16px 0; font-size: 14px; color: var(--tinta-suave); }
+  .marcador { font-weight: 700; padding: 3px 9px; border-radius: 999px; font-size: 13px; }
+  .marcador.sim { background: var(--verde-suave); color: var(--verde); }
+  .marcador.nao { background: var(--vermelho-suave); color: var(--vermelho); }
+  .marcador.pub { background: var(--azul-suave); color: var(--azul); }
+
+  .acoes { display: flex; gap: 8px; padding: 14px 16px 16px; flex-wrap: wrap; margin-top: auto; }
+  .acoes button { flex: 1 1 0; min-width: 0; border: 0; border-radius: 12px; padding: 13px 8px; font-size: 15px; font-weight: 750; cursor: pointer; }
+  .b-sim { background: var(--tinta); color: var(--amarelo); }
+  .b-agora { background: var(--verde); color: #fff; }
+  .b-nao { background: none; color: var(--vermelho); box-shadow: inset 0 0 0 1.5px var(--vermelho); }
+  .b-agendar { background: var(--azul); color: #fff; }
+  .b-neutro { background: var(--chip); color: var(--tinta); font-weight: 600 !important; }
+  .acoes button:hover { filter: brightness(1.06); }
+  .acoes button:disabled { opacity: .5; cursor: wait; }
+  .passo { width: 100%; font-size: 14px; font-weight: 600; margin: 0 0 2px; }
+  .campos { display: flex; gap: 8px; width: 100%; }
+  .campos label { flex: 1; font-size: 13px; color: var(--tinta-suave); display: flex; flex-direction: column; gap: 4px; }
+  .campos input { font: inherit; font-size: 16px; color: var(--tinta); background: var(--fundo); border: 1px solid var(--linha);
+    border-radius: 10px; padding: 9px; width: 100%; color-scheme: light dark; }
+  .erro { width: 100%; color: var(--vermelho); font-size: 13.5px; margin: 0; }
+
+  /* Lista rápida: linhas compactas, sem foto grande nem prévia */
+  .grade.lista { grid-template-columns: 1fr; max-width: 820px; gap: 10px; }
+  .grade.lista .oferta { display: grid; grid-template-columns: 84px 1fr; border-radius: 12px; }
+  .grade.lista .foto { height: auto; min-height: 84px; align-self: stretch; border-bottom: 0; border-right: 1px solid var(--linha); grid-row: span 3; }
+  .grade.lista .foto img { padding: 8px; height: 84px; }
+  .grade.lista .etiqueta, .grade.lista .selo, .grade.lista .ver-previa, .grade.lista .chat, .grade.lista .chegou { display: none; }
+  .grade.lista .corpo { padding: 12px 14px 0; }
+  .grade.lista .preco-lista { display: flex; align-items: baseline; gap: 8px; margin-top: 4px; }
+  .preco-lista b { background: var(--amarelo); color: #15233B; padding: 1px 8px; border-radius: 4px; font-size: 17px; font-weight: 900; font-variation-settings: "wdth" 70; }
+  .preco-lista s { color: var(--tinta-suave); font-size: 13px; }
+  .preco-lista span { color: var(--vermelho); font-weight: 700; font-size: 13px; }
+  .grade.lista .fatos { margin-top: 8px; }
+  .grade.lista .situacao { padding: 10px 14px 0; }
+  .grade.lista .acoes { padding: 10px 14px 12px; }
+  .grade.lista .acoes button { padding: 10px 8px; }
+
+  .toast { position: fixed; left: 50%; bottom: 20px; transform: translate(-50%, 8px); background: var(--tinta); color: var(--fundo); z-index: 9;
+    padding: 11px 18px; border-radius: 12px; font-size: 14.5px; font-weight: 600; opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; max-width: calc(100% - 32px); }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  @media (max-width: 420px) { .grade { grid-template-columns: 1fr; } .marca small { display: none; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="topo">
+      <h1 class="marca">
+        <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+          <g transform="rotate(-12 17 17)"><path d="M10 7h17a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H10l-6-10z" fill="#15233B"/><circle cx="10.5" cy="17" r="2.3" fill="#FFD21F"/></g>
+        </svg>
+        <span>Etiqueta Amarela<small>Curadoria de ofertas</small></span>
+      </h1>
+      <button class="btn-atualizar" id="refresh">↻ Atualizar</button>
+    </div>
+    <nav id="tabs" aria-label="Situação das ofertas">
+      <button data-tab="pendente" class="on">Para decidir <span class="n" id="n-pendente">0</span></button>
+      <button data-tab="sim">Aprovadas <span class="n" id="n-sim">0</span></button>
+      <button data-tab="nao">Recusadas <span class="n" id="n-nao">0</span></button>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+  <div id="banner"></div>
+  <div class="barra">
+    <span class="dica" id="hint"></span>
+    <div class="seg" id="modo" aria-label="Visualização">
+      <button data-modo="grade" class="on">Cartões</button>
+      <button data-modo="lista">Lista rápida</button>
+    </div>
+  </div>
+  <main id="main" class="grade"><p class="vazio">Carregando ofertas…</p></main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script src="mock-ofertas.js"></script>
+<script>
+(function () {
+  var API = (window.PAINEL_CONFIG && window.PAINEL_CONFIG.API_URL) || '';
+  var ERROS = {
+    chave_invalida: 'chave de acesso inválida', agendamento_invalido: 'data ou hora inválida',
+    agendamento_no_passado: 'esse horário já passou', oferta_ja_publicada: 'essa oferta já foi publicada',
+    oferta_nao_encontrada: 'oferta não encontrada'
+  };
+  var ofertas = [];
+  var etapa = {};      // id -> 'escolher' | 'agendar'
+  var abertas = {};    // id -> prévia aberta
+  var aba = ler('painel_aba', 'pendente');
+  var modo = ler('painel_modo', 'grade');
+
+  var $ = function (id) { return document.getElementById(id); };
+  function ler(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }
+  function gravar(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function safeUrl(u) { return /^https:\/\//.test(u || '') ? u : ''; }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function num(v) { if (v === '' || v == null) return NaN; return Number(String(v).replace(',', '.')); }
+  function brl(v) {
+    var n = num(v);
+    if (isNaN(n)) return v ? String(v) : '';
+    return n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  }
+  function precoEtiqueta(v) {
+    var n = num(v);
+    if (isNaN(n)) return esc(v || '—');
+    var p = n.toFixed(2).split('.');
+    var inteiro = Number(p[0]).toLocaleString('pt-BR');
+    return '<sup>R$</sup>' + inteiro + '<span class="cent">,' + p[1] + '</span>';
+  }
+  function decimal(v) { var n = num(v); return isNaN(n) ? (v || '') : n.toLocaleString('pt-BR', { maximumFractionDigits: 1 }); }
+  function fmtData(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(s || '');
+    if (!m) return s || '';
+    var hoje = agoraLocal().slice(0, 10);
+    return (m[1] + '-' + m[2] + '-' + m[3] === hoje ? 'hoje' : m[3] + '/' + m[2]) + ' às ' + m[4];
+  }
+  function toast(t) {
+    var el = $('toast'); el.textContent = t; el.classList.add('show');
+    clearTimeout(toast._t); toast._t = setTimeout(function () { el.classList.remove('show'); }, 2800);
+  }
+
+  function whatsapp(texto) {
+    var h = esc(texto);
+    h = h.replace(/```([\s\S]+?)```/g, '<code>$1</code>');
+    h = h.replace(/(^|[\s(])\*(?!\s)([^*\n]+?)\*(?=$|[\s.,!?:;)])/gm, '$1<b>$2</b>');
+    h = h.replace(/(^|[\s(])_(?!\s)([^_\n]+?)_(?=$|[\s.,!?:;)])/gm, '$1<i>$2</i>');
+    h = h.replace(/(^|[\s(])~(?!\s)([^~\n]+?)~(?=$|[\s.,!?:;)])/gm, '$1<s>$2</s>');
+    h = h.replace(/https:\/\/[^\s<]+/g, function (u) { return '<a href="' + u + '" target="_blank" rel="noopener">' + u + '</a>'; });
+    return h;
+  }
+
+  function agoraLocal() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  function sugestaoAgendamento() {
+    var d = new Date(Date.now() + 15 * 60000);
+    d.setSeconds(0, 0); d.setMinutes(d.getMinutes() <= 30 ? 30 : 60);
+    return { dia: d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()), hora: pad(d.getHours()) + ':' + pad(d.getMinutes()) };
+  }
+
+  function acoes(o) {
+    if (o.publicado_em) return '';
+    var passo = etapa[o.id];
+    if (o.status === 'pendente' && !passo) {
+      return '<div class="acoes"><button class="b-nao" data-act="nao">Não</button><button class="b-sim" data-act="sim">Sim, publicar</button></div>';
+    }
+    if (o.status === 'pendente' && passo === 'escolher') {
+      return '<div class="acoes"><p class="passo">Quando publicar no grupo?</p>' +
+        '<button class="b-neutro" data-act="cancelar">Cancelar</button>' +
+        '<button class="b-agora" data-act="agora">Enviar agora</button>' +
+        '<button class="b-agendar" data-act="agendar">Agendar</button></div>';
+    }
+    if (o.status === 'pendente' && passo === 'agendar') {
+      var s = sugestaoAgendamento();
+      return '<div class="acoes"><p class="passo">Agendar publicação</p>' +
+        '<div class="campos"><label>Dia<input type="date" name="dia" value="' + s.dia + '" min="' + agoraLocal().slice(0, 10) + '"></label>' +
+        '<label>Hora<input type="time" name="hora" value="' + s.hora + '" step="300"></label></div>' +
+        '<p class="erro" hidden></p>' +
+        '<button class="b-neutro" data-act="cancelar">Cancelar</button>' +
+        '<button class="b-agendar" data-act="confirmar">Agendar</button></div>';
+    }
+    return '<div class="acoes"><button class="b-neutro" data-act="voltar">Voltar para decidir</button></div>';
+  }
+
+  function situacao(o) {
+    if (o.status === 'pendente') return '';
+    var h = '<div class="situacao">';
+    if (o.status === 'nao') h += '<span class="marcador nao">Recusada</span> ' + esc(fmtData(o.decidido_em));
+    else if (o.publicado_em) h += '<span class="marcador pub">Publicada</span> ' + esc(fmtData(o.publicado_em));
+    else h += '<span class="marcador sim">Aprovada</span> sai ' + esc(fmtData(o.agendado_para));
+    return h + '</div>';
+  }
+
+  function etiqueta(o) {
+    return '<div class="etiqueta"><div class="etiqueta-corpo">' +
+      (o.preco_anterior ? '<span class="de">de ' + brl(o.preco_anterior) + '</span>' : '') +
+      '<span class="por">' + precoEtiqueta(o.preco_pix) + '</span>' +
+      (/pix/i.test(o.mensagem || '') ? '<span class="pix">no Pix</span>' : '') +
+      '</div></div>' + (o.desconto_pct ? '<span class="selo">-' + esc(o.desconto_pct) + '%</span>' : '');
+  }
+
+  function fatos(o) {
+    var f = [];
+    if (o.vendedor) f.push(o.loja_oficial === 'sim'
+      ? '<li class="ok">' + esc(o.vendedor) + ' · loja oficial</li>' : '<li>' + esc(o.vendedor) + '</li>');
+    else f.push('<li class="atencao">Vendedor não informado</li>');
+    if (o.estrelas) f.push('<li>★ ' + esc(decimal(o.estrelas)) + '</li>');
+    if (o.vendas) f.push('<li>' + esc(o.vendas) + ' vendidos</li>');
+    if (o.preco_cupom) f.push('<li>Com cupom ' + brl(o.preco_cupom) + '</li>');
+    if (o.frete) f.push('<li>' + esc(o.frete) + '</li>');
+    return '<ul class="fatos">' + f.join('') + '</ul>';
+  }
+
+  function card(o) {
+    var img = safeUrl(o.imagem);
+    var aberta = !!abertas[o.id];
+    var hora = (o.agendado_para || o.criado_em || '').slice(11, 16);
+    return '<article class="oferta' + (aberta ? ' aberta' : '') + (etapa[o.id] ? ' foco' : '') + '" data-id="' + esc(o.id) + '">' +
+      '<div class="foto">' + (img ? '<img loading="lazy" alt="" src="' + esc(img) + '">' : '') + etiqueta(o) + '</div>' +
+      '<div class="corpo"><p class="nome" title="' + esc(o.produto) + '">' + esc(o.produto) + '</p>' +
+        '<div class="preco-lista"><b>' + brl(o.preco_pix) + '</b>' +
+          (o.preco_anterior ? '<s>' + brl(o.preco_anterior) + '</s>' : '') +
+          (o.desconto_pct ? '<span>-' + esc(o.desconto_pct) + '%</span>' : '') + '</div>' +
+        fatos(o) +
+        '<span class="chegou">Chegou ' + esc(fmtData(o.criado_em)) + '</span></div>' +
+      '<button class="ver-previa" data-act="expandir" aria-expanded="' + aberta + '">Como fica no grupo <span class="seta">▾</span></button>' +
+      '<div class="chat"><div class="bolha">' +
+        (img ? '<img loading="lazy" alt="" src="' + esc(img) + '">' : '') +
+        '<div class="legenda">' + whatsapp(o.mensagem || '') + '</div>' +
+        '<div class="meta">' + esc(hora) + '</div>' +
+      '</div></div>' +
+      situacao(o) + acoes(o) + '</article>';
+  }
+
+  function render() {
+    ['pendente', 'sim', 'nao'].forEach(function (s) {
+      $('n-' + s).textContent = ofertas.filter(function (o) { return o.status === s; }).length;
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-tab') === aba);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#modo button'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-modo') === modo);
+    });
+    $('main').className = 'grade' + (modo === 'lista' ? ' lista' : '');
+    $('banner').innerHTML = API ? '' : '<div class="aviso">Modo demonstração: são ofertas de exemplo e as decisões não ficam salvas.</div>';
+
+    var lista = ofertas.filter(function (o) { return o.status === aba; });
+    if (aba === 'sim') lista.sort(function (a, b) { return (a.agendado_para || '') < (b.agendado_para || '') ? -1 : 1; });
+    else lista.sort(function (a, b) { return (a.criado_em || '') < (b.criado_em || '') ? 1 : -1; });
+
+    $('hint').textContent = aba === 'pendente'
+      ? (lista.length ? lista.length + (lista.length > 1 ? ' ofertas esperando' : ' oferta esperando') + ' sua decisão' : '')
+      : aba === 'sim' ? 'Na ordem em que vão sair no grupo' : '';
+    $('main').innerHTML = lista.length ? lista.map(card).join('') :
+      '<p class="vazio">' + (aba === 'pendente' ? 'Tudo decidido. Quando chegar oferta nova, ela aparece aqui.' :
+        aba === 'sim' ? 'Nenhuma oferta aprovada ainda.' : 'Nenhuma oferta recusada.') + '</p>';
+  }
+
+  function carregar() {
+    etapa = {};
+    if (!API) {
+      ofertas = (window.MOCK_OFERTAS || []).map(function (o) { return Object.assign({}, o); });
+      render(); return;
+    }
+    $('main').innerHTML = '<p class="vazio">Carregando ofertas…</p>';
+    fetch(API + '?action=list&_=' + Date.now())
+      .then(function (r) { return r.json(); })
+      .then(function (d) { if (!d.ok) throw new Error(d.erro || 'erro'); ofertas = d.ofertas; render(); })
+      .catch(function (e) { $('main').innerHTML = '<p class="vazio">As ofertas não carregaram (' + esc(e.message) + '). Toque em Atualizar para tentar de novo.</p>'; });
+  }
+
+  function salvar(o, status, agendado, botoes) {
+    var msgOk = status === 'nao' ? 'Recusada' : status === 'pendente' ? 'Voltou para decidir' :
+      agendado === 'agora' ? 'Aprovada: sai agora no grupo' : 'Agendada para ' + fmtData(agendado);
+    if (!API) {
+      var agora = agoraLocal();
+      o.status = status; o.decidido_em = status === 'pendente' ? '' : agora;
+      o.agendado_para = status === 'sim' ? (agendado === 'agora' ? agora : agendado) : '';
+      delete etapa[o.id]; render(); toast(msgOk + ' (demonstração)'); return;
+    }
+    botoes.forEach(function (b) { b.disabled = true; });
+    var enviar = function (token) {
+      return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ token: token, id: o.id, status: status, agendado_para: agendado || '' }) })
+        .then(function (r) { return r.json(); });
+    };
+    enviar(ler('painel_token', '')).then(function (d) {
+      if (d.erro === 'chave_invalida') {
+        var t = prompt('Chave de acesso do painel:');
+        if (!t) throw new Error('sem chave');
+        gravar('painel_token', t.trim()); return enviar(t.trim());
+      }
+      return d;
+    }).then(function (d) {
+      if (!d.ok) throw new Error(ERROS[d.erro] || d.erro || 'erro');
+      for (var k in d.oferta) o[k] = d.oferta[k];
+      delete etapa[o.id]; render(); toast(msgOk);
+    }).catch(function (e) {
+      botoes.forEach(function (b) { b.disabled = false; });
+      toast('Não salvou: ' + e.message);
+    });
+  }
+
+  $('tabs').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    aba = b.getAttribute('data-tab'); etapa = {}; gravar('painel_aba', aba); render();
+  });
+  $('modo').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    modo = b.getAttribute('data-modo'); gravar('painel_modo', modo); render();
+  });
+
+  $('main').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-act]'); if (!b) return;
+    var c = b.closest('.oferta');
+    var id = c.getAttribute('data-id');
+    var o = ofertas.filter(function (x) { return x.id === id; })[0];
+    var botoes = Array.prototype.slice.call(c.querySelectorAll('.acoes button'));
+    switch (b.getAttribute('data-act')) {
+      case 'expandir': abertas[id] = !abertas[id]; render(); break;
+      case 'sim': etapa[id] = 'escolher'; render(); break;
+      case 'agendar': etapa[id] = 'agendar'; render(); break;
+      case 'cancelar': delete etapa[id]; render(); break;
+      case 'nao': salvar(o, 'nao', '', botoes); break;
+      case 'agora': salvar(o, 'sim', 'agora', botoes); break;
+      case 'voltar': salvar(o, 'pendente', '', botoes); break;
+      case 'confirmar':
+        var dia = c.querySelector('input[name=dia]').value, hora = c.querySelector('input[name=hora]').value;
+        var err = c.querySelector('.erro');
+        var quando = dia + ' ' + hora;
+        if (!dia || !hora) { err.textContent = 'Informe o dia e a hora.'; err.hidden = false; return; }
+        if (quando < agoraLocal()) { err.textContent = 'Esse horário já passou. Escolha um mais tarde.'; err.hidden = false; return; }
+        salvar(o, 'sim', quando, botoes);
+        break;
+    }
+  });
+
+  $('refresh').addEventListener('click', carregar);
+  carregar();
+})();
+</script>
+</body>
+</html>
