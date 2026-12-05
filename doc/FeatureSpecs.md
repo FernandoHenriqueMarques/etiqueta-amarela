@@ -8,8 +8,9 @@ O painel é feito pro celular, mas também funciona no computador. Tem uma barra
   barra de progresso.
 - No topo, o **grupo de destino** (nome do grupo e da categoria, e quem enviou). "Trocar" muda
   o grupo para outro já cadastrado.
-- O conteúdo é a **bolha do WhatsApp**: imagem + texto com a formatação do WhatsApp
-  (`*negrito*`, `_itálico_`, `~riscado~`, links).
+- O conteúdo é a **bolha do WhatsApp, sempre inteira** (imagem completa + texto todo, nada recolhido
+  nem coberto), com a formatação do WhatsApp (`*negrito*`, `_itálico_`, `~riscado~`, links).
+  Os botões Não / Sim ficam logo abaixo da mensagem (não fixos por cima dela).
 - **Editar mensagem**: abre o texto para edição, salva e a prévia atualiza.
 - **Não** → recusa e vai pra próxima.
 - **Sim, publicar** → abre a folha "Quando publicar no grupo?":
@@ -35,9 +36,11 @@ O painel é feito pro celular, mas também funciona no computador. Tem uma barra
 ## 3. Grupos (categorias)
 - Lista de categorias. Cada uma tem 1 grupo e mostra membros, saldo da semana (entraram − saíram)
   e ofertas publicadas na semana. Destaca "Perdendo membros" quando o saldo é negativo.
-- **+ Nova categoria e grupo**: nome da categoria, nome do grupo, link de convite e limite de
-  ofertas por dia (padrão 5). O grupo é criado no WhatsApp pelos sócios. O vínculo com o grupo
-  real (ID) é feito pelo servidor.
+- **+ Criar grupo**: o curador informa só a **categoria** (nova, ou uma existente sem grupo) e o
+  **nome do grupo** (sugestão: "Etiqueta Amarela <categoria>"). O **bot cria o grupo** no WhatsApp
+  (Evolution `group/create`), fica administrador, gera o **link de convite** e o servidor guarda
+  o ID do grupo. Limite de ofertas por dia começa em 5. Os sócios e os membros entram pelo convite.
+  A validar na Fase 3: se o WhatsApp exige pelo menos um participante na criação.
 - Tocar numa categoria → Desempenho daquele grupo.
 - **Copiar link de convite** em cada grupo.
 

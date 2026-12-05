@@ -20,7 +20,7 @@ Decisão em aberto: onde roda a API.
 - [ ] Publicador no servidor: publicações vencidas (`agendado_para <= agora`, sem `publicado_em`)
   → imagem + mensagem no grupo via Evolution → grava `publicado_em`. Ritmo baixo e respeito ao `limite_dia`.
 - [ ] Webhook de entradas/saídas → `eventos_membros`; leitura periódica do total de membros.
-- [ ] Criar os grupos por categoria no WhatsApp (sócios) e cadastrar no painel com o convite.
+- [ ] Criar grupo pelo bot (Evolution `group/create` + convite) a partir do painel.
 
 ## Backlog
 - **Link curto próprio** por (oferta, grupo) com contagem de cliques; domínio a escolher;

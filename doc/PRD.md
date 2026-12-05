@@ -13,7 +13,8 @@ funcionou.
 ## Objetivos
 1. Aprovar uma oferta olhando **a mensagem exatamente como sai no WhatsApp** (sem vitrine de loja).
 2. Organizar as ofertas por **categoria**, e cada categoria tem **o seu grupo de WhatsApp**
-   (Casa, Tênis, Perfumes...). A entrada nos grupos é só por **link de convite**.
+   (Casa, Tênis, Perfumes...). O **bot cria o grupo** a partir do nome e da categoria; a entrada
+   nos grupos é só por **link de convite**.
 3. **Medir** cada grupo (= categoria): membros, entradas, saídas, ofertas publicadas e, com o
    link curto, cliques.
 
@@ -32,3 +33,4 @@ funcionou.
 Telas aprovadas no canvas do Claude Design, página "Painel v2", em 2026-12-05.
 Tokens: amarelo `#FFD21F`, tinta `#15233B`, fundo `#E9ECF0`, vermelho `#D7362B`,
 verde `#0E8A4F`, azul `#1D5FD1`, fonte Archivo. A prévia usa as cores do WhatsApp.
+Só tema claro (sem modo escuro), decisão de 2026-12-05.

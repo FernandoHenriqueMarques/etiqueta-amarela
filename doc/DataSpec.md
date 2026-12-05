@@ -15,7 +15,7 @@ Datas em `yyyy-MM-dd HH:mm`, horário de Fortaleza (America/Fortaleza). Preços 
 | id | texto | |
 | categoria_id | texto | 1 categoria ↔ 1 grupo principal; pode haver grupos sem categoria (ex. Geral) |
 | nome | texto | nome no WhatsApp |
-| convite | texto | link de convite (`https://chat.whatsapp.com/...`) |
+| convite | texto | link de convite gerado pelo bot (`https://chat.whatsapp.com/...`) |
 | wa_id | texto | ID do grupo no WhatsApp. **Só no servidor, nunca versionado** |
 | limite_dia | inteiro | ofertas por dia (padrão 5) |
 | membros | inteiro | último total lido da Evolution |

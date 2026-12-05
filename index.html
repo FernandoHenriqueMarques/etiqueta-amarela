@@ -5,26 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#FFD21F">
+<meta name="color-scheme" content="light">
 <title>Etiqueta Amarela</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
 <style>
-  :root {
+    :root {
+    color-scheme: light;
     --amarelo: #FFD21F; --tinta: #15233B; --suave: #4F5A6E; --fundo: #E9ECF0; --cartao: #FFFFFF;
     --linha: #D5DAE1; --chip: #F1F3F6; --vermelho: #D7362B; --vermelho-texto: #B3261E; --vermelho-suave: #FBE7E5;
     --verde: #0E8A4F; --verde-texto: #0B6E3F; --verde-suave: #E2F4EA; --azul: #1D5FD1; --alerta: #8A4B00; --alerta-suave: #FFF1D6;
     --chat: #EFEAE2; --bolha: #D9FDD3; --bolha-tinta: #111B21; --bolha-meta: #667781; --link: #027EB5;
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --tinta: #E8ECF3; --suave: #A3AEC0; --fundo: #0D1524; --cartao: #16213A; --linha: #26334D; --chip: #1E2A44;
-      --vermelho: #FF6B5E; --vermelho-texto: #FF8A7F; --vermelho-suave: #3A1E24; --verde: #1FA463; --verde-texto: #5BD69A; --verde-suave: #143326;
-      --azul: #4C8DFF; --alerta: #F0B955; --alerta-suave: #3A2A10;
-      --chat: #0B141A; --bolha: #005C4B; --bolha-tinta: #E9EDEF; --bolha-meta: #B5D3CB; --link: #53BDEB;
-    }
-  }
-  * { box-sizing: border-box; }
+    * { box-sizing: border-box; }
   html, body { margin: 0; background: var(--fundo); color: var(--tinta); }
   body { font: 15px/1.45 "Archivo", system-ui, sans-serif; }
   button, input, textarea, select { font: inherit; color: inherit; }
@@ -72,7 +66,7 @@
   .bolha { background: var(--bolha); color: var(--bolha-tinta); border-radius: 8px 0 8px 8px; padding: 4px 4px 6px; width: 100%; max-width: 420px; position: relative;
     box-shadow: 0 1px .5px rgba(11,20,26,.13); font: 14.2px/19px "Segoe UI", Helvetica, Arial, sans-serif; }
   .bolha::after { content: ""; position: absolute; top: 0; right: -8px; border-left: 8px solid var(--bolha); border-bottom: 10px solid transparent; }
-  .bolha img { display: block; width: 100%; max-height: 300px; object-fit: contain; background: #fff; border-radius: 6px; }
+  .bolha img { display: block; width: 100%; height: auto; object-fit: contain; background: #fff; border-radius: 6px; }
   .legenda { padding: 6px 6px 0; white-space: pre-wrap; word-wrap: break-word; }
   .legenda a { color: var(--link); text-decoration: none; }
   .hora { text-align: right; font-size: 11px; color: var(--bolha-meta); padding: 2px 6px 0; }
@@ -80,7 +74,7 @@
     border-radius: 999px; padding: 0 14px; min-height: 44px; font-size: 14px; font-weight: 650; box-shadow: 0 1px 2px rgba(21,35,59,.15); }
   .editor { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 8px; margin-left: -26px; }
   .editor textarea { width: 100%; min-height: 320px; border: 1.5px solid var(--tinta); border-radius: 12px; padding: 12px; font: 14.5px/1.45 "Segoe UI", Helvetica, Arial, sans-serif; background: var(--cartao); resize: vertical; }
-  .rodape-acoes { position: sticky; bottom: calc(64px + env(safe-area-inset-bottom)); margin-bottom: -1px; background: var(--cartao); border-top: 1px solid var(--linha); padding: 12px 16px; display: flex; gap: 10px; }
+  .rodape-acoes { background: var(--cartao); border-top: 1px solid var(--linha); padding: 14px 16px 18px; display: flex; gap: 10px; }
 
   .btn { border: 0; border-radius: 14px; min-height: 52px; padding: 0 16px; font-size: 16px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
   .btn-nao { flex: 1 1 0; background: var(--cartao); color: var(--vermelho-texto); box-shadow: inset 0 0 0 2px var(--vermelho); }
@@ -91,8 +85,7 @@
   .btn-cheio { width: 100%; background: #15233B; color: #FFD21F; }
   .btn-tracejado { width: 100%; background: none; color: var(--tinta); border: 1.5px dashed #8A93A3; font-weight: 700; }
   .btn:disabled { opacity: .45; cursor: not-allowed; }
-  @media (prefers-color-scheme: dark) { .btn-sim, .btn-cheio { background: #FFD21F; color: #15233B; } .avatar { background: #FFD21F; color: #15233B; } }
-
+  
   /* Listas */
   .item { background: var(--cartao); border-radius: 14px; padding: 12px; display: flex; gap: 12px; align-items: center; }
   .mini { width: 52px; height: 52px; border-radius: 10px; border: 1px solid var(--linha); background: #fff; object-fit: contain; flex: none; display: flex; align-items: center; justify-content: center; color: #8A93A3; }
@@ -106,7 +99,7 @@
   .campo { display: flex; flex-direction: column; gap: 6px; }
   .campo > label, .rotulo { font-size: 14px; font-weight: 700; }
   .campo input[type=text], .campo input[type=url], .campo input[type=number], .campo input[type=date], .campo input[type=time] {
-    height: 48px; border: 1.5px solid var(--linha); border-radius: 12px; padding: 0 14px; font-size: 16px; background: var(--cartao); width: 100%; color-scheme: light dark; }
+    height: 48px; border: 1.5px solid var(--linha); border-radius: 12px; padding: 0 14px; font-size: 16px; background: var(--cartao); width: 100%; color-scheme: light; }
   .campo input:focus { border-color: var(--tinta); outline: none; box-shadow: 0 0 0 3px rgba(29,95,209,.25); }
   .dupla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .ajuda { font-size: 13px; color: var(--suave); margin: 0; line-height: 1.4; }
@@ -114,8 +107,7 @@
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .chip { border: 0; min-height: 44px; padding: 0 16px; border-radius: 999px; background: var(--cartao); color: var(--tinta); font-size: 15px; font-weight: 600; }
   .chip.on { background: #15233B; color: #FFD21F; font-weight: 750; }
-  @media (prefers-color-scheme: dark) { .chip.on { background: #FFD21F; color: #15233B; } }
-  .chip.novo { background: none; border: 1.5px dashed #8A93A3; }
+    .chip.novo { background: none; border: 1.5px dashed #8A93A3; }
   .caixa { background: var(--cartao); border-radius: 14px; overflow: hidden; }
   .check { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-bottom: 1px solid var(--linha); cursor: pointer; }
   .check:last-child { border-bottom: 0; }
@@ -144,8 +136,7 @@
   .seg { display: inline-flex; align-self: flex-start; background: var(--cartao); border-radius: 10px; padding: 3px; }
   .seg button { border: 0; background: none; border-radius: 8px; min-height: 38px; padding: 0 14px; font-size: 14px; font-weight: 600; }
   .seg button.on { background: #15233B; color: #fff; font-weight: 700; }
-  @media (prefers-color-scheme: dark) { .seg button.on { background: #FFD21F; color: #15233B; } }
-  .kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .kpi { background: var(--cartao); border-radius: 12px; padding: 12px; }
   .kpi .r { font-size: 13px; color: var(--suave); }
   .kpi b { display: block; font-size: 28px; font-weight: 850; font-stretch: 75%; font-variation-settings: "wdth" 75; font-variant-numeric: tabular-nums; line-height: 1.15; }
@@ -173,8 +164,7 @@
   .grade3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .opc { border: 0; min-height: 44px; border-radius: 10px; background: var(--chip); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
   .opc.on { background: #15233B; color: #FFD21F; font-weight: 750; }
-  @media (prefers-color-scheme: dark) { .opc.on { background: #FFD21F; color: #15233B; } }
-  .avisos { display: flex; flex-direction: column; gap: 6px; }
+    .avisos { display: flex; flex-direction: column; gap: 6px; }
   .avisos p { margin: 0; font-size: 13.5px; background: var(--alerta-suave); color: var(--alerta); border-radius: 8px; padding: 8px 10px; font-weight: 600; }
   .linha-btns { display: flex; gap: 8px; }
 
@@ -494,30 +484,35 @@
     var soltos = D.grupos.filter(function (g) { return !categoria(g.categoria_id); });
     $('main').innerHTML = '<div class="conteudo"><p class="ajuda">' + D.grupos.length + ' grupos, ' + milhar(total) + ' membros no total</p>' + cats +
       (soltos.length ? '<p class="rotulo" style="margin:8px 0 0">Grupos sem categoria</p>' + soltos.map(function (g) { return cartaoGrupo(g, g.nome, 'Recebe ofertas de qualquer categoria'); }).join('') : '') +
-      '<button class="btn btn-tracejado" data-act="nova-categoria">+ Nova categoria e grupo</button></div>';
+      '<button class="btn btn-tracejado" data-act="nova-categoria">+ Criar grupo</button></div>';
   }
 
   function folhaNovaCategoria() {
-    abrirFolha('<span class="alca"></span><h2 id="folha-titulo">Nova categoria e grupo</h2>' +
-      '<p class="ajuda">Crie o grupo no WhatsApp primeiro e copie o link de convite dele (dados do grupo, Convidar via link).</p>' +
-      '<div class="campo"><label for="c-nome">Categoria</label><input type="text" id="c-nome" placeholder="Ex.: Eletrônicos" autocomplete="off"></div>' +
-      '<div class="campo"><label for="c-grupo">Nome do grupo no WhatsApp</label><input type="text" id="c-grupo" placeholder="Etiqueta Amarela ..." autocomplete="off"></div>' +
-      '<div class="campo"><label for="c-convite">Link de convite</label><input type="url" id="c-convite" placeholder="https://chat.whatsapp.com/..." autocomplete="off"></div>' +
-      '<div class="campo"><label for="c-limite">Máximo de ofertas por dia</label><input type="number" id="c-limite" value="5" min="1" max="20"></div>' +
+    var nomeEditado = false;
+    abrirFolha('<span class="alca"></span><h2 id="folha-titulo">Criar grupo</h2>' +
+      '<p class="ajuda">O bot cria o grupo no WhatsApp, fica como administrador e gera o link de convite. Vocês entram pelo convite.</p>' +
+      '<div class="campo"><label for="c-cat">Categoria</label><input type="text" id="c-cat" list="c-cats" placeholder="Ex.: Eletrônicos" autocomplete="off">' +
+        '<datalist id="c-cats">' + D.categorias.filter(function (c) { return !grupoDaCategoria(c.id); }).map(function (c) { return '<option value="' + esc(c.nome) + '">'; }).join('') + '</datalist>' +
+        '<p class="ajuda">Use uma categoria nova ou uma que ainda não tem grupo.</p></div>' +
+      '<div class="campo"><label for="c-grupo">Nome do grupo</label><input type="text" id="c-grupo" value="Etiqueta Amarela " maxlength="100" autocomplete="off"></div>' +
       '<p class="ajuda erro" id="c-erro" hidden></p>' +
-      '<div class="linha-btns"><button class="btn btn-neutro" data-f="cancelar">Cancelar</button><button class="btn btn-cheio" style="flex:1.6 1 0" data-f="salvar">Criar categoria</button></div>');
-    $('c-nome').addEventListener('input', function () { $('c-grupo').placeholder = 'Etiqueta Amarela ' + ($('c-nome').value.trim() || '...'); });
+      '<div class="linha-btns"><button class="btn btn-neutro" data-f="cancelar">Cancelar</button><button class="btn btn-cheio" style="flex:1.6 1 0" data-f="salvar">Criar grupo</button></div>');
+    $('c-grupo').addEventListener('input', function () { nomeEditado = true; $('c-erro').hidden = true; });
+    $('c-cat').addEventListener('input', function () { $('c-erro').hidden = true; if (!nomeEditado) $('c-grupo').value = 'Etiqueta Amarela ' + $('c-cat').value.trim(); });
     estado.folhaClique = function (b) {
       if (b.getAttribute('data-f') === 'cancelar') return fecharFolha();
       if (b.getAttribute('data-f') !== 'salvar') return;
-      var nome = $('c-nome').value.trim(), gnome = $('c-grupo').value.trim() || 'Etiqueta Amarela ' + nome, conv = $('c-convite').value.trim(), lim = parseInt($('c-limite').value, 10);
+      var nome = $('c-cat').value.trim(), gnome = $('c-grupo').value.trim();
       var id = nome.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-      var erro = !nome ? 'Informe o nome da categoria.' : categoria(id) ? 'Já existe uma categoria com esse nome.' :
-        !/^https:\/\/chat\.whatsapp\.com\/\S+/.test(conv) ? 'Cole o link de convite do grupo (https://chat.whatsapp.com/...).' : !(lim > 0) ? 'Informe o máximo de ofertas por dia.' : '';
+      var existente = D.categorias.filter(function (c) { return c.id === id || c.nome.toLowerCase() === nome.toLowerCase(); })[0];
+      var erro = !nome ? 'Informe a categoria.' : existente && grupoDaCategoria(existente.id) ? 'A categoria ' + existente.nome + ' já tem grupo.' :
+        !gnome || gnome === 'Etiqueta Amarela' ? 'Informe o nome do grupo.' : '';
       if (erro) { $('c-erro').textContent = erro; $('c-erro').hidden = false; return; }
-      D.categorias.push({ id: id || 'cat-' + Date.now(), nome: nome, ordem: D.categorias.length + 1 });
-      D.grupos.push({ id: 'g-' + (id || Date.now()), categoria_id: id, nome: gnome, convite: conv, limite_dia: lim, membros: 0 });
-      fecharFolha(); toast('Categoria ' + nome + ' criada'); render();
+      var cat = existente || { id: id || 'cat-' + Date.now(), nome: nome, ordem: D.categorias.length + 1 };
+      if (!existente) D.categorias.push(cat);
+      // Demonstração: simula o que o bot fará no servidor (criar grupo + gerar convite).
+      D.grupos.push({ id: 'g-' + cat.id, categoria_id: cat.id, nome: gnome, convite: 'https://chat.whatsapp.com/DEMO-' + cat.id.toUpperCase(), limite_dia: 5, membros: 1 });
+      fecharFolha(); toast('Grupo ' + gnome + ' criado. O convite já pode ser copiado.'); render();
     };
   }
 
