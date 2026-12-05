@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#FFD21F">
+<meta name="color-scheme" content="light">
+<title>Manual do usuário · Etiqueta Amarela</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+  :root { color-scheme: light; --amarelo: #FFD21F; --tinta: #15233B; --suave: #4F5A6E; --fundo: #E9ECF0; --cartao: #FFFFFF; --linha: #D5DAE1;
+    --verde: #0E8A4F; --vermelho: #D7362B; --alerta: #8A4B00; --alerta-suave: #FFF1D6; --azul: #1D5FD1; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+  body { margin: 0; background: var(--fundo); color: var(--tinta); font: 16px/1.6 "Archivo", system-ui, sans-serif; }
+  a { color: var(--azul); }
+  :focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
+  header { background: var(--amarelo); color: #15233B; }
+  .topo { max-width: 920px; margin: 0 auto; padding: 18px 16px 22px; }
+  .voltar { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: #15233B; text-decoration: none; font-size: 15px; min-height: 44px; }
+  h1 { margin: 6px 0 4px; font-size: 34px; line-height: 1.1; font-weight: 900; font-stretch: 75%; font-variation-settings: "wdth" 75; }
+  .lead { margin: 0; font-size: 17px; max-width: 60ch; }
+  main { max-width: 920px; margin: 0 auto; padding: 8px 16px 64px; }
+  .indice { background: var(--cartao); border-radius: 14px; padding: 16px 18px; margin: 20px 0 8px; }
+  .indice h2 { font-size: 15px; margin: 0 0 6px; }
+  .indice ol { margin: 0; padding-left: 20px; columns: 2 220px; column-gap: 24px; }
+  .indice li { break-inside: avoid; padding: 2px 0; }
+  section { background: var(--cartao); border-radius: 16px; padding: 22px 20px 24px; margin-top: 16px; }
+  section > h2 { margin: 0 0 6px; font-size: 26px; line-height: 1.15; font-weight: 850; font-stretch: 80%; font-variation-settings: "wdth" 80; }
+  h3 { margin: 26px 0 6px; font-size: 18px; line-height: 1.3; }
+  p, li { max-width: 68ch; }
+  p { margin: 8px 0; }
+  ul, ol { padding-left: 22px; margin: 8px 0; }
+  li { margin: 4px 0; }
+  .bloco { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 24px; align-items: start; margin-top: 14px; }
+  .bloco.sem-foto { grid-template-columns: minmax(0, 1fr); }
+  figure { margin: 0; }
+  .bloco.duas { grid-template-columns: minmax(0, 1fr) 536px; }
+  .fotos { display: flex; gap: 16px; flex-wrap: wrap; }
+  .fotos figure { flex: 0 1 260px; }
+  @media (max-width: 900px) { .bloco.duas { grid-template-columns: minmax(0, 1fr); } }
+  figure img { display: block; width: 100%; max-width: 260px; height: auto; border-radius: 18px; border: 1px solid var(--linha); box-shadow: 0 4px 16px rgba(21,35,59,.10); }
+  figcaption { font-size: 13px; color: var(--suave); margin-top: 6px; max-width: 260px; }
+  @media (max-width: 640px) { .bloco { grid-template-columns: minmax(0, 1fr); } figure img { margin: 0 auto; } figcaption { margin-left: auto; margin-right: auto; text-align: center; } }
+  .botao { display: inline-block; font-weight: 750; background: #15233B; color: #FFD21F; padding: 0 8px; border-radius: 6px; white-space: nowrap; font-size: .92em; }
+  .botao.claro { background: var(--fundo); color: var(--tinta); }
+  .botao.verde { background: var(--verde); color: #fff; }
+  .botao.azul { background: var(--azul); color: #fff; }
+  .botao.nao { background: #fff; color: #B3261E; box-shadow: inset 0 0 0 1.5px var(--vermelho); }
+  .nota { background: var(--alerta-suave); color: #5C3300; border-radius: 10px; padding: 10px 14px; margin: 12px 0; max-width: 68ch; }
+  .nota b { color: var(--alerta); }
+  table { border-collapse: collapse; width: 100%; max-width: 68ch; margin: 10px 0; font-size: 15px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--linha); vertical-align: top; }
+  th { font-size: 13px; color: var(--suave); font-weight: 700; }
+  .ok { color: var(--verde); font-weight: 800; } .av { color: #C77700; font-weight: 800; } .bl { color: var(--vermelho); font-weight: 800; }
+  dl { margin: 8px 0; max-width: 68ch; }
+  dt { font-weight: 750; margin-top: 12px; }
+  dd { margin: 2px 0 0; }
+  .rodape { color: var(--suave); font-size: 14px; text-align: center; margin-top: 28px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="topo">
+    <a class="voltar" href="./">‹ Voltar para o painel</a>
+    <h1>Manual do usuário</h1>
+    <p class="lead">Como usar o painel do Etiqueta Amarela: aprovar ofertas, escolher quando elas saem nos grupos, cuidar dos grupos e acompanhar os resultados.</p>
+  </div>
+</header>
+<main>
+  <nav class="indice" aria-label="Conteúdo">
+    <h2>Conteúdo</h2>
+    <ol>
+      <li><a href="#visao">Visão geral</a></li>
+      <li><a href="#aprovar">Aprovar ofertas</a></li>
+      <li><a href="#quando">Quando publicar</a></li>
+      <li><a href="#agendadas">Agendadas e recusadas</a></li>
+      <li><a href="#colar">Colar link de uma oferta</a></li>
+      <li><a href="#grupos">Grupos e categorias</a></li>
+      <li><a href="#criar">Criar grupo</a></li>
+      <li><a href="#desempenho">Desempenho</a></li>
+      <li><a href="#demo">Modo demonstração</a></li>
+      <li><a href="#duvidas">Dúvidas comuns</a></li>
+      <li><a href="#termos">Termos usados</a></li>
+    </ol>
+  </nav>
+
+  <section id="visao">
+    <h2>1. Visão geral</h2>
+    <p>O painel é onde vocês decidem quais ofertas vão para os grupos de WhatsApp. Cada <b>categoria</b> (Casa, Tênis, Perfumes…) tem o seu <b>grupo</b>. As ofertas chegam numa fila, vocês aprovam ou recusam, e as aprovadas saem no grupo na hora ou no horário escolhido.</p>
+    <p>De onde vêm as ofertas da fila:</p>
+    <ul>
+      <li><b>Bot:</b> escolhe ofertas sozinho (é a fonte principal, em construção).</li>
+      <li><b>Grupo interno:</b> links que vocês mandam no grupo de curadoria.</li>
+      <li><b>Painel:</b> links colados direto no painel, em <span class="botao">+ Colar link</span>.</li>
+    </ul>
+    <p>Na parte de baixo da tela ficam as três abas:</p>
+    <ul>
+      <li><b>Aprovar:</b> a fila de ofertas esperando decisão. O número vermelho mostra quantas faltam.</li>
+      <li><b>Grupos:</b> as categorias, os grupos, os convites e a criação de grupos novos.</li>
+      <li><b>Desempenho:</b> os números de cada grupo.</li>
+    </ul>
+    <p>O botão <span class="botao claro">?</span> no topo de qualquer tela abre este manual.</p>
+    <div class="nota"><b>Dica:</b> no celular, abra o painel no navegador e use "Adicionar à tela inicial". Ele passa a abrir como um aplicativo.</div>
+  </section>
+
+  <section id="aprovar">
+    <h2>2. Aprovar ofertas</h2>
+    <div class="bloco">
+      <div>
+        <p>As ofertas aparecem <b>uma por vez</b>, das mais antigas para as mais novas. A barra e o "1 de 3" no topo mostram onde você está na fila.</p>
+        <h3>O que aparece na tela</h3>
+        <ul>
+          <li><b>Grupo de destino:</b> o grupo onde a oferta vai sair, a categoria, a origem (bot, grupo interno ou painel) e quando ela chegou.</li>
+          <li><b>A mensagem:</b> exatamente como vai aparecer no WhatsApp, com a foto e o texto completos. Negrito, itálico, preço riscado e link aparecem iguais ao WhatsApp.</li>
+        </ul>
+        <h3>O que você pode fazer</h3>
+        <ul>
+          <li><span class="botao nao">Não</span> recusa a oferta. Ela vai para Recusadas e a próxima aparece.</li>
+          <li><span class="botao">Sim, publicar</span> aprova e abre a escolha de <a href="#quando">quando publicar</a>.</li>
+          <li><b>Trocar</b> muda em quais grupos a oferta vai sair. Dá pra marcar mais de um, por exemplo o grupo da categoria e o grupo Geral.</li>
+          <li><b>Editar mensagem</b> abre o texto para corrigir. Use <code>*negrito*</code>, <code>_itálico_</code> e <code>~riscado~</code> como no WhatsApp e toque em <span class="botao">Salvar mensagem</span>.</li>
+        </ul>
+        <div class="nota"><b>Atenção:</b> se a oferta estiver "Sem grupo", o <span class="botao">Sim, publicar</span> abre primeiro a escolha do grupo. Nenhuma oferta sai sem destino.</div>
+      </div>
+      <figure><img src="img/manual/01-aprovar.jpg" alt="Tela Aprovar com a mensagem da oferta como aparece no WhatsApp" width="390" height="844" loading="lazy"><figcaption>Aprovar: grupo de destino no topo e a mensagem inteira.</figcaption></figure>
+    </div>
+    <div class="bloco duas">
+      <div>
+        <h3>Trocar grupo</h3>
+        <p>Marque um ou mais grupos e toque em <span class="botao">Salvar grupos</span>. Cada grupo mostra a categoria e quantos membros tem. A oferta sai em todos os grupos marcados.</p>
+        <h3>Editar mensagem</h3>
+        <p>O texto vira um campo editável. <span class="botao claro">Cancelar</span> descarta a mudança. Depois de salvar, a prévia mostra a mensagem nova.</p>
+      </div>
+      <div class="fotos">
+        <figure><img src="img/manual/02-trocar-grupo.jpg" alt="Folha Em quais grupos publicar, com caixas de marcar para cada grupo" width="390" height="844" loading="lazy"><figcaption>Trocar: escolha os grupos.</figcaption></figure>
+        <figure><img src="img/manual/03-editar-mensagem.jpg" alt="Campo de edição da mensagem com botões Cancelar e Salvar mensagem" width="390" height="844" loading="lazy"><figcaption>Editar mensagem.</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="quando">
+    <h2>3. Quando publicar</h2>
+    <div class="bloco">
+      <div>
+        <p>Depois do <span class="botao">Sim, publicar</span>, aparece a pergunta <b>"Quando publicar no grupo?"</b>.</p>
+        <ul>
+          <li><span class="botao verde">Enviar agora</span> manda a oferta para o grupo assim que possível.</li>
+          <li>Para <b>agendar</b>, escolha o <b>dia</b> (Hoje, Amanhã ou Outro dia) e o <b>horário</b> (12:00, 18:00, 20:00 ou Outro). O botão azul mostra exatamente o que vai acontecer, por exemplo <span class="botao azul">Agendar para hoje, 20:00</span>.</li>
+        </ul>
+        <h3>Avisos</h3>
+        <p>O painel avisa, sem impedir, quando:</p>
+        <ul>
+          <li>o grupo <b>já tem outra oferta perto desse horário</b> (menos de 30 minutos);</li>
+          <li>o dia escolhido <b>já chegou ao limite de ofertas</b> do grupo.</li>
+        </ul>
+        <p>Um horário que já passou não pode ser escolhido.</p>
+        <div class="nota"><b>Por que existe limite:</b> muitas ofertas por dia fazem as pessoas saírem do grupo e aumentam o risco de bloqueio do número do bot. O limite padrão é 5 por dia por grupo.</div>
+      </div>
+      <figure><img src="img/manual/04-quando-publicar.jpg" alt="Folha Quando publicar no grupo, com Enviar agora e opções de dia e horário" width="390" height="844" loading="lazy"><figcaption>Enviar agora ou agendar.</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="agendadas">
+    <h2>4. Agendadas e recusadas</h2>
+    <div class="bloco">
+      <div>
+        <p>No topo de Aprovar há três filtros: <b>Para aprovar</b>, <b>Agendadas</b> e <b>Recusadas</b>. O número entre parênteses é quantas ofertas há em cada um.</p>
+        <ul>
+          <li><b>Agendadas:</b> ofertas aprovadas que ainda não saíram, em ordem de envio, com o grupo e o horário.</li>
+          <li><b>Recusadas:</b> ofertas que receberam "Não".</li>
+        </ul>
+        <p>Nas duas listas, <span class="botao claro">Voltar para aprovar</span> devolve a oferta para a fila. Use isso para desfazer uma decisão ou mudar o horário.</p>
+        <div class="nota"><b>Atenção:</b> uma oferta que já saiu no grupo não volta mais para a fila.</div>
+      </div>
+      <figure><img src="img/manual/07-agendadas.jpg" alt="Lista de ofertas agendadas com grupo, horário e botão Voltar para aprovar" width="390" height="844" loading="lazy"><figcaption>Agendadas, com "Voltar para aprovar".</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="colar">
+    <h2>5. Colar link de uma oferta</h2>
+    <div class="bloco">
+      <div>
+        <p>Use quando você achar uma oferta que o bot não trouxe. Em Aprovar, toque em <span class="botao">+ Colar link</span>.</p>
+        <ol>
+          <li>Cole o link do produto no Mercado Livre (<code>meli.la/…</code> ou <code>mercadolivre.com.br/…</code>).</li>
+          <li>Toque em <span class="botao claro">Ler link</span> (ou Enter).</li>
+          <li>O painel preenche sozinho nome, preço, preço anterior, desconto, loja, avaliação, vendas, frete, foto e categoria, e mostra as verificações.</li>
+          <li>Se estiver tudo certo, toque em <span class="botao">Mandar para aprovação</span>. A oferta entra na fila com a mensagem já montada.</li>
+        </ol>
+        <p>Você não digita nome nem preço: tudo vem do link. Para ajustar o texto, use <b>Editar mensagem</b> na aprovação.</p>
+      </div>
+      <figure><img src="img/manual/05-colar-link.jpg" alt="Folha Adicionar oferta pelo link com dados lidos e lista de verificações" width="390" height="844" loading="lazy"><figcaption>Link lido, com as verificações.</figcaption></figure>
+    </div>
+    <h3>As verificações</h3>
+    <table>
+      <thead><tr><th>Verificação</th><th>Se falhar</th></tr></thead>
+      <tbody>
+        <tr><td>É um link do Mercado Livre</td><td><span class="bl">✕ impede</span> de mandar</td></tr>
+        <tr><td>Produto e preço foram lidos</td><td><span class="bl">✕ impede</span> de mandar</td></tr>
+        <tr><td>A oferta já está na fila</td><td><span class="bl">✕ impede</span> (evita repetir)</td></tr>
+        <tr><td>Tem desconto real (preço anterior maior que o atual)</td><td><span class="av">! avisa</span>: oferta sem desconto</td></tr>
+        <tr><td>Tem foto</td><td><span class="av">! avisa</span>: a mensagem sai só com texto</td></tr>
+        <tr><td>Saiu ou está agendada nos últimos 7 dias</td><td><span class="av">! avisa</span> onde e quando</td></tr>
+        <tr><td>A categoria foi reconhecida</td><td><span class="av">! avisa</span>: escolha o grupo em "Trocar" na aprovação</td></tr>
+      </tbody>
+    </table>
+    <p><span class="ok">✓</span> verde: tudo certo. <span class="av">!</span> laranja: dá pra mandar, mas confira. <span class="bl">✕</span> vermelho: não dá pra mandar.</p>
+    <div class="bloco">
+      <div>
+        <h3>Quando o envio fica bloqueado</h3>
+        <p>Se alguma verificação aparece com <span class="bl">✕</span>, o botão <span class="botao">Mandar para aprovação</span> fica apagado. No exemplo ao lado, a oferta já está na fila: em vez de colar de novo, procure por ela em Aprovar.</p>
+        <p>Se você mudar o link no campo, o painel limpa o resultado. Toque em <span class="botao claro">Ler link</span> de novo.</p>
+      </div>
+      <figure><img src="img/manual/06-colar-link-bloqueado.jpg" alt="Link de oferta que já está na fila, com o botão Mandar para aprovação desativado" width="390" height="844" loading="lazy"><figcaption>Oferta repetida: o envio fica bloqueado.</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="grupos">
+    <h2>6. Grupos e categorias</h2>
+    <div class="bloco">
+      <div>
+        <p>Cada <b>categoria</b> tem um <b>grupo de WhatsApp</b>. Também pode haver grupos sem categoria, como o Geral, que recebe ofertas de qualquer tipo.</p>
+        <p>Cada cartão mostra:</p>
+        <ul>
+          <li><b>Membros:</b> quantas pessoas estão no grupo agora.</li>
+          <li><b>Saldo na semana:</b> quantos entraram menos quantos saíram nos últimos 7 dias. Verde é crescimento, vermelho é perda.</li>
+          <li><b>Ofertas na semana:</b> quantas ofertas saíram no grupo nos últimos 7 dias.</li>
+          <li><b>Perdendo membros:</b> aparece quando o saldo da semana é negativo. Vale olhar o Desempenho do grupo.</li>
+        </ul>
+        <p><span class="botao claro">Copiar convite</span> copia o link de entrada do grupo para você divulgar. <span class="botao claro">Ver desempenho</span> abre os números do grupo.</p>
+        <div class="nota"><b>Como as pessoas entram:</b> só pelo link de convite. O bot não adiciona ninguém direto (o WhatsApp costuma bloquear isso).</div>
+      </div>
+      <figure><img src="img/manual/08-grupos.jpg" alt="Lista de categorias com grupo, membros, saldo na semana e ofertas na semana" width="390" height="844" loading="lazy"><figcaption>Grupos: um cartão por categoria.</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="criar">
+    <h2>7. Criar grupo</h2>
+    <div class="bloco">
+      <div>
+        <p>Em Grupos, toque em <b>+ Criar grupo</b> no fim da lista.</p>
+        <ol>
+          <li><b>Categoria:</b> escreva uma categoria nova (por exemplo, Eletrônicos) ou escolha uma que ainda não tem grupo.</li>
+          <li><b>Nome do grupo:</b> já vem preenchido como "Etiqueta Amarela" + categoria. Dá pra mudar.</li>
+          <li>Toque em <span class="botao">Criar grupo</span>.</li>
+        </ol>
+        <p>O <b>bot cria o grupo</b> no WhatsApp, fica como administrador e gera o <b>link de convite</b>. Depois, copie o convite em Grupos e entre por ele.</p>
+        <p>Cada categoria tem só um grupo. Se a categoria já tiver grupo, o painel avisa.</p>
+      </div>
+      <figure><img src="img/manual/09-criar-grupo.jpg" alt="Folha Criar grupo com os campos Categoria e Nome do grupo" width="390" height="844" loading="lazy"><figcaption>Criar grupo: só categoria e nome.</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="desempenho">
+    <h2>8. Desempenho</h2>
+    <div class="bloco">
+      <div>
+        <p>Mostra os números de um grupo de cada vez. Como cada categoria tem um grupo, o desempenho do grupo é o desempenho da categoria.</p>
+        <ul>
+          <li>No topo, escolha o <b>grupo</b>. Logo abaixo, escolha o <b>período</b>: 7 dias, 30 dias ou Tudo.</li>
+        </ul>
+        <dl>
+          <dt>Membros</dt><dd>Total atual do grupo e quantos entraram e saíram no período.</dd>
+          <dt>Ofertas publicadas</dt><dd>Quantas saíram no período, a média por dia e o limite diário do grupo.</dd>
+          <dt>Saíram logo após publicar</dt><dd>Pessoas que saíram até 1 hora depois de uma oferta. Se esse número sobe, a oferta ou a quantidade de ofertas pode estar incomodando.</dd>
+          <dt>Cliques nos links</dt><dd>Ainda não disponível. Chega com o link curto próprio, que conta os cliques de cada oferta em cada grupo.</dd>
+          <dt>Últimas publicadas</dt><dd>As ofertas mais recentes do grupo e, quando houver, quantas pessoas saíram logo depois de cada uma.</dd>
+        </dl>
+      </div>
+      <figure><img src="img/manual/10-desempenho.jpg" alt="Tela Desempenho com membros, ofertas publicadas, saídas após publicar e últimas publicadas" width="390" height="844" loading="lazy"><figcaption>Desempenho do grupo Casa em 7 dias.</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="demo">
+    <h2>9. Modo demonstração</h2>
+    <p>Enquanto o servidor não está ligado, o painel funciona em <b>modo demonstração</b> (selo <b>Demo</b> no topo):</p>
+    <ul>
+      <li>Ofertas, grupos, convites e números são <b>de exemplo</b>.</li>
+      <li>Nada é salvo: ao recarregar a página, tudo volta ao início.</li>
+      <li>Nada é enviado ao WhatsApp e nenhum grupo é criado de verdade.</li>
+      <li>Em <b>Colar link</b>, só funcionam os links de exemplo que aparecem na própria tela.</li>
+    </ul>
+  </section>
+
+  <section id="duvidas">
+    <h2>10. Dúvidas comuns</h2>
+    <dl>
+      <dt>Aprovei sem querer. Como desfaço?</dt>
+      <dd>Em Aprovar, abra <b>Agendadas</b> e toque em <b>Voltar para aprovar</b> na oferta. Isso só funciona antes de ela sair no grupo.</dd>
+      <dt>Recusei sem querer.</dt>
+      <dd>Abra <b>Recusadas</b> e toque em <b>Voltar para aprovar</b>.</dd>
+      <dt>O preço mudou depois que aprovei.</dt>
+      <dd>Preços do Mercado Livre mudam rápido. Volte a oferta para a fila, corrija em <b>Editar mensagem</b> e aprove de novo. Toda mensagem termina lembrando que preço e estoque podem mudar.</dd>
+      <dt>Quero mandar a mesma oferta em dois grupos.</dt>
+      <dd>Na aprovação, toque em <b>Trocar</b> e marque os dois grupos.</dd>
+      <dt>O painel diz "Categoria não reconhecida".</dt>
+      <dd>Mande para aprovação mesmo assim e escolha o grupo em <b>Trocar</b> antes de publicar.</dd>
+      <dt>Por que o bot não adiciona as pessoas no grupo?</dt>
+      <dd>O WhatsApp bloqueia ou limita isso por privacidade, e insistir pode prejudicar o número do bot. Divulgue o link de convite.</dd>
+    </dl>
+  </section>
+
+  <section id="termos">
+    <h2>11. Termos usados</h2>
+    <dl>
+      <dt>Oferta</dt><dd>Um produto com preço e link de afiliado, mais a mensagem que vai pro WhatsApp.</dd>
+      <dt>Categoria</dt><dd>O tema de um grupo: Casa, Tênis, Perfumes…</dd>
+      <dt>Publicação</dt><dd>Uma oferta saindo num grupo. Uma oferta em dois grupos são duas publicações.</dd>
+      <dt>Origem</dt><dd>De onde veio a oferta: bot, grupo interno ou painel.</dd>
+      <dt>Limite por dia</dt><dd>Máximo de ofertas por dia em um grupo (padrão 5).</dd>
+      <dt>Saldo</dt><dd>Entradas menos saídas de membros no período.</dd>
+      <dt>Link curto</dt><dd>Link próprio do Etiqueta Amarela que leva ao produto e conta os cliques. Ainda não disponível.</dd>
+    </dl>
+  </section>
+
+  <p class="rodape">Manual atualizado em 05/12/2026. <a href="./">Voltar para o painel</a></p>
+</main>
+</body>
+</html>

@@ -12,3 +12,7 @@ Aprovar (a mensagem como sai no WhatsApp, com "+ Colar link" para entrada manual
 ## Legado da POC
 `apps-script/Code.gs` é a API da POC sobre Google Sheets. Será substituída pelo servidor
 próprio na Fase 2 (ver `doc/Roadmap.md`).
+
+## Manual do usuário
+`manual.html` (botão "?" no painel). Prints em `img/manual/`. Ao mudar uma tela, atualize o texto
+e refaça os prints.

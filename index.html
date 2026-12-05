@@ -43,6 +43,9 @@
   .progresso-linha { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
   .progresso-linha .progresso { flex: 1 1 auto; margin-top: 0; }
   .contador { font-size: 13.5px; }
+  .ajuda-btn { flex: none; width: 36px; height: 36px; border-radius: 50%; background: rgba(21,35,59,.1); color: #15233B; display: inline-flex; align-items: center; justify-content: center;
+    font-weight: 850; font-size: 17px; text-decoration: none; }
+  .ajuda-btn:hover { background: rgba(21,35,59,.18); }
   .verificacoes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
   .verificacoes li { display: flex; align-items: center; gap: 8px; }
   .verificacoes li.erro { color: var(--vermelho-texto); font-weight: 650; }
@@ -269,7 +272,8 @@
 
   function cabecalho(titulo, direita, extra) {
     return '<div class="topo-linha"><h1 class="titulo"><svg width="28" height="28" viewBox="0 0 34 34" aria-hidden="true"><g transform="rotate(-12 17 17)"><path d="M10 7h17a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H10l-6-10z" fill="#15233B"/><circle cx="10.5" cy="17" r="2.3" fill="#FFD21F"/></g></svg>' +
-      esc(titulo) + '</h1>' + (API ? '' : '<span class="selo-demo" title="Ofertas e números de exemplo. Nada é salvo.">Demonstração</span>') + (direita || '') + '</div>' + (extra || '');
+      esc(titulo) + '</h1>' + (API ? '' : '<span class="selo-demo" title="Modo demonstração: ofertas e números de exemplo. Nada é salvo.">Demo</span>') + (direita || '') +
+      '<a class="ajuda-btn" href="manual.html" aria-label="Manual do usuário" title="Manual do usuário">?</a></div>' + (extra || '');
   }
 
   // ---------- Aprovar ----------
