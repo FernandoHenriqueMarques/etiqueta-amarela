@@ -1,6 +1,22 @@
 # Bot de ofertas — plano (2026-12-05)
 
-Status: **aguardando o teste de viabilidade com o dono da conta de afiliado.** Nada implementado ainda.
+Status (2026-12-08): **viabilidade confirmada; coletor rodando em modo demonstração.**
+O bot (`bot/`) lê as ofertas do hub de afiliado, dá nota, gera os links `meli.la` e grava
+`bot-ofertas.js`, que o app de demonstração junta à fila de Aprovar (origem = bot).
+
+## O que aprendemos no teste (2026-12-08)
+- **Login:** o ML recusa o login num navegador controlado por automação ("limite de tentativas").
+  O login é feito numa janela comum do Chromium (só usuário + SMS); o script só lê os cookies
+  pela porta de depuração local. A sessão salva funcionou no MAC MINI SERVER (outro aparelho,
+  mesmo IP de casa). Falta medir quanto tempo ela dura.
+- **Hub de afiliado** ("Produtos selecionados para você") já traz por produto: comissão
+  (normal ou "ganhos extras"), preço atual/anterior, desconto (Pix), parcelamento, nota,
+  vendidos e selo (mais vendido, oferta imperdível...). Filtros: categoria do ML, mais
+  vendidos, ganhos extras, busca por texto, ordenação; 18 por página.
+  Loja oficial e frete **não** vêm no card (exigiria ler a página do produto).
+- O bot usa as mesmas chamadas internas que a página do hub faz, de dentro dela, uma por vez
+  com pausa (~11 chamadas por coleta + 1 para gerar todos os links).
+- **Gerador de links** aceita várias URLs numa chamada.
 
 ## Objetivo
 Um bot entra na conta de afiliado do Mercado Livre, encontra ofertas com boa chance de venda e
@@ -39,8 +55,8 @@ as coloca na fila de Aprovar com `origem = bot`. O bot **só sugere**: nada sai 
 Fontes externas sobre o que converte são blogs de ferramentas, sem estudo independente: tratar
 como ponto de partida, não como verdade.
 
-## Próximos passos
-1. **Teste de viabilidade** (~10 min, com o dono da conta e o celular para a verificação):
+## Próximos passos (antigos 1–2 feitos)
+1. ~~Teste de viabilidade~~ (~10 min, com o dono da conta e o celular para a verificação):
    login num navegador do servidor → a sessão salva abre o gerador de links e o relatório? Quanto
    tempo dura?
 2. Prints das seções do painel de afiliado (início, campanhas, ferramentas, relatórios, tabela de

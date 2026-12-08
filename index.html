@@ -206,12 +206,18 @@
 
 <script src="config.js"></script>
 <script src="mock-dados.js"></script>
+<script src="bot-ofertas.js"></script>
 <script>
 (function () {
   'use strict';
   var API = (window.PAINEL_CONFIG && window.PAINEL_CONFIG.API_URL) || '';
   // Fase 1: só modo demonstração. Tudo fica em memória e volta ao início ao recarregar.
   var D = JSON.parse(JSON.stringify(window.MOCK_DADOS));
+  // Ofertas reais escolhidas pelo bot (bot-ofertas.js) entram no lugar das de exemplo com origem "bot".
+  if (window.BOT_OFERTAS && window.BOT_OFERTAS.ofertas && window.BOT_OFERTAS.ofertas.length) {
+    D.ofertas = D.ofertas.filter(function (o) { return o.origem !== 'bot' || o.status !== 'pendente'; })
+      .concat(JSON.parse(JSON.stringify(window.BOT_OFERTAS.ofertas)));
+  }
   var $ = function (id) { return document.getElementById(id); };
 
   var estado = {

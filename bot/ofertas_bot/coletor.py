@@ -1,0 +1,257 @@
+"""Coletor: busca ofertas no hub de afiliado, dá nota, escolhe as melhores e gera os links.
+
+Saída (modo demonstração do app): `bot-ofertas.js` na raiz do site, com as ofertas no mesmo
+formato de `mock-dados.js` (origem = bot). Histórico de preços e sugestões em data/ofertas.db.
+"""
+import json
+import math
+import re
+import sqlite3
+from datetime import datetime, timedelta
+from pathlib import Path
+
+from .ml import Painel
+
+# Nossas categorias (as do app de demonstração) -> busca no hub.
+# Grupo "geral" recebe o que vem das listas gerais.
+FONTES = [
+    # (categoria_id, grupo_id, filtros do hub, busca)
+    ("casa", "g-casa", [{"id": "category", "value": "MLB1574"}], ""),
+    ("tenis", "g-tenis", [{"id": "category", "value": "MLB1430"}], "tênis"),
+    ("perfumes", "g-perfumes", [{"id": "category", "value": "MLB1246"}], "perfume"),
+    ("", "g-geral", [], ""),
+    ("", "g-geral", [{"id": "best_seller", "value": True}], ""),
+    ("", "g-geral", [{"id": "extra_commission", "value": True}], ""),
+]
+PAGINAS_POR_FONTE = 2          # 18 produtos por página
+MAX_SUGESTOES = 10
+MAX_POR_CATEGORIA = 4
+NAO_REPETIR_DIAS = 7
+
+# Filtros mínimos
+MIN_ESTRELAS = 4.3
+MIN_DESCONTO = 10
+MIN_PRECO = 15.0
+
+# Produto vindo das listas gerais, mas com cara de categoria nossa -> vai para ela.
+PALAVRAS = {"perfumes": r"\bperfume|eau de (parfum|toilette)|\bcolônia\b", "tenis": r"\bt[êe]nis\b"}
+GRUPO_DA_CATEGORIA = {cat: grp for cat, grp, _, _ in FONTES if cat}
+
+EMOJI = {"casa": "🏠", "tenis": "👟", "perfumes": "🧴", "": "🛍️"}
+RODAPE = "\n\n_Preço e estoque podem mudar a qualquer momento. Confira no site antes de comprar._"
+
+
+# ---------- leitura do card ----------
+def _comp(card, cid):
+    for c in card.get("components", []):
+        if c.get("id") == cid:
+            return c
+    return {}
+
+
+def _vendidos(txt):
+    m = re.search(r"\+?\s*(\d+(?:[.,]\d+)?)\s*(mil)?\s*vendid", txt or "", re.I)
+    if not m:
+        return 0
+    n = float(m.group(1).replace(",", "."))
+    return int(n * 1000) if m.group(2) else int(n)
+
+
+def ler_card(card):
+    md = card.get("metadata", {})
+    titulo = _comp(card, "title").get("title", {}).get("text", "")
+    rev = _comp(card, "review_compacted").get("review_compacted", {})
+    estrelas, vend_txt = 0.0, ""
+    for v in rev.get("values", []):
+        t = v.get("label", {}).get("text", "")
+        if v.get("key") == "label":
+            try:
+                estrelas = float(t.replace(",", "."))
+            except ValueError:
+                pass
+        elif v.get("key") == "label2":
+            vend_txt = t.strip("| ").strip()
+    chip = _comp(card, "affiliates_commission_chip").get("chip", {})
+    chip_txt = json.dumps(chip, ensure_ascii=False)
+    m = re.search(r"(\d+(?:[.,]\d+)?)\s*%", chip_txt)
+    comissao = float(m.group(1).replace(",", ".")) if m else 0.0
+    extra = "EXTRAS" in chip_txt or md.get("extra_commission") == "true"
+    pr = _comp(card, "price").get("price", {})
+    atual = (pr.get("current_price") or {}).get("value")
+    anterior = (pr.get("previous_price") or {}).get("value")
+    desc_txt = (pr.get("discount_label") or {}).get("text", "")
+    parc = pr.get("installments") or {}
+    parc_txt = parc.get("text", "")
+    for v in parc.get("values", []):
+        if v.get("type") == "price":
+            parc_txt = parc_txt.replace("{" + v["key"] + "}", _brl(v["price"]["value"]))
+        elif v.get("type") == "label":
+            parc_txt = parc_txt.replace("{" + v["key"] + "}", v["label"]["text"])
+    destaque = re.sub(r"\{[^}]*\}\s*", "", _comp(card, "highlight").get("highlight", {}).get("text", "")).strip()
+    fotos = (card.get("pictures") or {}).get("pictures") or [{}]
+    url = "https://" + md.get("url", "") if md.get("url") else ""
+    desconto = round((1 - atual / anterior) * 100) if atual and anterior and anterior > atual else 0
+    return {
+        "item_id": md.get("id"), "produto_id": md.get("product_id"), "url": url,
+        "titulo": titulo, "estrelas": estrelas, "vendidos": _vendidos(vend_txt), "vendidos_txt": vend_txt,
+        "comissao": comissao, "comissao_extra": extra,
+        "preco": atual, "preco_anterior": anterior, "desconto": desconto,
+        "pix": "pix" in desc_txt.lower(), "parcelamento": parc_txt, "sem_juros": bool(parc.get("no_interest")),
+        "destaque": destaque,
+        "imagem": f"https://http2.mlstatic.com/D_NQ_NP_2X_{fotos[0]['id']}-F.webp" if fotos[0].get("id") else "",
+    }
+
+
+# ---------- nota ----------
+def nota(o, media_30d=None):
+    """0..100. Pesos iniciais (ajustar com dados reais). Devolve (nota, motivos)."""
+    motivos = []
+    ganho = (o["preco"] or 0) * o["comissao"] / 100
+    s_ganho = min(1, math.log1p(ganho) / math.log1p(30))           # R$ 30 por venda = máximo
+    # desconto real contra o nosso histórico quando houver; senão o "de R$" do anúncio
+    if media_30d and o["preco"]:
+        desc = max(0, round((1 - o["preco"] / media_30d) * 100))
+        motivos.append(f"{desc}% abaixo da média de 30 dias")
+    else:
+        desc = o["desconto"]
+    s_desc = min(1, desc / 50)
+    s_estr = max(0, min(1, (o["estrelas"] - 4.0) / 1.0))
+    s_vend = min(1, math.log10(o["vendidos"] + 1) / 4)              # +10mil = máximo
+    n = 30 * s_ganho + 25 * s_desc + 10 * s_estr + 15 * s_vend
+    bonus = {"OFERTA IMPERDÍVEL": 8, "MAIS VENDIDO": 5, "MAIS BUSCADO": 3, "MAIS COMPARTILHADO": 2}
+    for k, v in bonus.items():
+        if k in o["destaque"].upper():
+            n += v
+            motivos.append(o["destaque"].lower())
+    if o["comissao_extra"]:
+        n += 5
+        motivos.append("ganhos extras")
+    if o["sem_juros"]:
+        n += 2
+    motivos.insert(0, f"comissão {o['comissao']:g}% (≈ {_brl(ganho)} por venda)")
+    return round(min(100, n)), motivos
+
+
+def passa_filtros(o):
+    return (o["item_id"] and o["preco"] and o["preco"] >= MIN_PRECO and o["comissao"] > 0
+            and o["estrelas"] >= MIN_ESTRELAS and o["desconto"] >= MIN_DESCONTO)
+
+
+# ---------- banco ----------
+def _db(caminho):
+    db = sqlite3.connect(caminho)
+    db.executescript("""
+      CREATE TABLE IF NOT EXISTS precos (item_id TEXT, em TEXT, preco REAL, preco_anterior REAL,
+                                         comissao REAL, PRIMARY KEY (item_id, em));
+      CREATE TABLE IF NOT EXISTS sugestoes (item_id TEXT, em TEXT, nota INTEGER, link TEXT,
+                                            categoria_id TEXT, dados TEXT);
+    """)
+    return db
+
+
+def _media_30d(db, item_id, hoje):
+    r = db.execute("SELECT AVG(preco), COUNT(DISTINCT substr(em,1,10)) FROM precos "
+                   "WHERE item_id=? AND em >= ? AND substr(em,1,10) < ?",
+                   (item_id, (hoje - timedelta(days=30)).strftime("%Y-%m-%d"), hoje.strftime("%Y-%m-%d"))).fetchone()
+    return r[0] if r and r[1] and r[1] >= 7 else None   # só confia com 7+ dias de histórico
+
+
+# ---------- mensagem ----------
+def _brl(v):
+    return ("R$ " + f"{v:,.2f}").replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+def mensagem(o, categoria_id, link):
+    linhas = ["🔥 *OFERTA DO DIA* 🔥", "", f"{EMOJI.get(categoria_id, '🛍️')} *{o['titulo']}*", ""]
+    social = [x for x in [f"⭐ {o['estrelas']:g}" if o["estrelas"] else "", o["vendidos_txt"]] if x]
+    if social:
+        linhas += [" · ".join(social), ""]
+    preco = f"💰 *{_brl(o['preco'])}{' no Pix' if o['pix'] else ''}*"
+    if o["preco_anterior"] and o["desconto"]:
+        preco = f"~{_brl(o['preco_anterior'])}~ {preco} ({o['desconto']}% OFF)"
+    linhas.append(preco)
+    if o["parcelamento"]:
+        linhas.append(f"💳 {o['parcelamento']}")
+    linhas += ["", f"🛒 Compre aqui: {link}"]
+    return "\n".join(linhas) + RODAPE
+
+
+# ---------- execução ----------
+def coletar(sessao, ua, tag, banco, saida, gerar_links=True, log=print):
+    agora = datetime.now()
+    em = agora.strftime("%Y-%m-%d %H:%M")
+    db = _db(banco)
+    vistos = {}
+    with Painel(sessao, ua) as p:
+        for cat, grp, filtros, busca in FONTES:
+            for pg in range(PAGINAS_POR_FONTE):
+                cards, _ = p.buscar(filtros, offset=pg * 18, busca=busca)
+                log(f"  {cat or 'geral'} {filtros[0]['id'] if filtros else ''} {busca} p{pg + 1}: {len(cards)}")
+                for c in cards:
+                    o = ler_card(c)
+                    if o["item_id"] and o["item_id"] not in vistos:
+                        c_, g_ = cat, grp
+                        if not cat:
+                            for k, rx in PALAVRAS.items():
+                                if re.search(rx, o["titulo"], re.I):
+                                    c_, g_ = k, GRUPO_DA_CATEGORIA[k]
+                                    break
+                        vistos[o["item_id"]] = (o, c_, g_)
+                if len(cards) < 18:
+                    break
+        for o, _, _ in vistos.values():
+            db.execute("INSERT OR REPLACE INTO precos VALUES (?,?,?,?,?)",
+                       (o["item_id"], em, o["preco"], o["preco_anterior"], o["comissao"]))
+        db.commit()
+
+        limite = (agora - timedelta(days=NAO_REPETIR_DIAS)).strftime("%Y-%m-%d %H:%M")
+        recentes = {r[0] for r in db.execute("SELECT item_id FROM sugestoes WHERE em >= ?", (limite,))}
+        candidatos = []
+        for o, cat, grp in vistos.values():
+            if not passa_filtros(o) or o["item_id"] in recentes:
+                continue
+            n, motivos = nota(o, _media_30d(db, o["item_id"], agora))
+            candidatos.append((n, motivos, o, cat, grp))
+        candidatos.sort(key=lambda x: -x[0])
+
+        escolhidos, por_cat = [], {}
+        for n, motivos, o, cat, grp in candidatos:
+            if por_cat.get(cat, 0) >= MAX_POR_CATEGORIA:
+                continue
+            por_cat[cat] = por_cat.get(cat, 0) + 1
+            escolhidos.append((n, motivos, o, cat, grp))
+            if len(escolhidos) >= MAX_SUGESTOES:
+                break
+        log(f"{len(vistos)} produtos lidos, {len(candidatos)} passaram nos filtros, {len(escolhidos)} escolhidos")
+
+        links = p.gerar_links([e[2]["url"] for e in escolhidos], tag) if (gerar_links and escolhidos) else {}
+
+    ofertas = []
+    for i, (n, motivos, o, cat, grp) in enumerate(escolhidos):
+        link = links.get(o["url"])
+        if gerar_links and not link:
+            log(f"  sem link para {o['titulo'][:40]}; pulando")
+            continue
+        link = link or o["url"]
+        of = {
+            "id": f"bot-{o['item_id']}", "criado_em": em, "status": "pendente", "decidido_em": "",
+            "origem": "bot", "categoria_id": cat, "grupos": [grp],
+            "produto": o["titulo"], "vendedor": "", "loja_oficial": "", "estrelas": f"{o['estrelas']:g}",
+            "vendas": o["vendidos_txt"].replace(" vendidos", ""), "preco_pix": f"{o['preco']}",
+            "preco_anterior": f"{o['preco_anterior'] or ''}", "desconto_pct": f"{o['desconto']}",
+            "link": link, "imagem": o["imagem"], "mensagem": mensagem(o, cat, link),
+            "nota": n, "motivos": motivos, "comissao_pct": o["comissao"],
+        }
+        ofertas.append(of)
+        db.execute("INSERT INTO sugestoes VALUES (?,?,?,?,?,?)",
+                   (o["item_id"], em, n, link, cat, json.dumps(of, ensure_ascii=False)))
+    db.commit()
+    db.close()
+
+    js = ("// Gerado pelo bot de ofertas (bot/ofertas_bot/coletor.py). Não editar à mão.\n"
+          f"window.BOT_OFERTAS = {json.dumps({'gerado_em': em, 'ofertas': ofertas}, ensure_ascii=False, indent=1)};\n")
+    Path(saida).write_text(js)
+    for of in ofertas:
+        log(f"  {of['nota']:>3}  {of['categoria_id'] or 'geral':8} {_brl(float(of['preco_pix'])):>12}  "
+            f"{of['desconto_pct']:>3}% OFF  {of['produto'][:50]}  {of['link']}")
+    return ofertas
