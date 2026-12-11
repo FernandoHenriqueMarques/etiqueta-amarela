@@ -225,7 +225,7 @@ def verificar():
     sys.exit(0 if ok else 1)
 
 
-def coletar(sem_links=False):
+def coletar(sem_links=False, maximo=None):
     """Busca ofertas no hub, dá nota e grava ../bot-ofertas.js para o app (demonstração)."""
     from .coletor import coletar as _coletar
     from .ml import SemLogin
@@ -236,7 +236,7 @@ def coletar(sem_links=False):
         sys.exit("Falta a etiqueta de afiliado: data/config.json {\"tag\": \"...\"} ou OFERTAS_TAG.")
     saida = Path(os.environ.get("OFERTAS_SAIDA") or BASE.parent / "bot-ofertas.js")
     try:
-        _coletar(SESSAO, _ua(), tag, DATA / "ofertas.db", saida, gerar_links=not sem_links)
+        _coletar(SESSAO, _ua(), tag, DATA / "ofertas.db", saida, gerar_links=not sem_links, maximo=maximo)
     except SemLogin as e:
         sys.exit(f"Sessão expirou ({e}). Faça o login de novo.")
     print(f"Gravado: {saida}")
@@ -246,9 +246,10 @@ def main():
     p = argparse.ArgumentParser(prog="ofertas_bot")
     p.add_argument("comando", choices=["login", "verificar", "exportar", "coletar"])
     p.add_argument("--sem-links", action="store_true", help="coletar sem gerar links meli.la")
+    p.add_argument("--max", type=int, help="quantas sugestões no máximo (padrão: MAX_SUGESTOES do coletor)")
     a = p.parse_args()
     if a.comando == "coletar":
-        coletar(a.sem_links)
+        coletar(a.sem_links, a.max)
     else:
         {"login": login, "verificar": verificar, "exportar": exportar}[a.comando]()
 

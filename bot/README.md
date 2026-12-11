@@ -7,6 +7,7 @@ Plano em `../doc/BotOfertas.md`.
 ```sh
 .venv/bin/python -m ofertas_bot coletar             # busca, dá nota, gera links, grava ../bot-ofertas.js
 .venv/bin/python -m ofertas_bot coletar --sem-links # só para testar a nota, sem criar links
+.venv/bin/python -m ofertas_bot coletar --max 5   # no máximo 5 sugestões
 ```
 Histórico de preços e sugestões em `data/ofertas.db` (SQLite). Pesos, filtros e categorias no
 topo de `ofertas_bot/coletor.py`. Uma oferta sugerida não volta por 7 dias.

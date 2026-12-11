@@ -177,7 +177,8 @@ def mensagem(o, categoria_id, link):
 
 
 # ---------- execução ----------
-def coletar(sessao, ua, tag, banco, saida, gerar_links=True, log=print):
+def coletar(sessao, ua, tag, banco, saida, gerar_links=True, log=print, maximo=None):
+    maximo = maximo or MAX_SUGESTOES
     agora = datetime.now()
     em = agora.strftime("%Y-%m-%d %H:%M")
     db = _db(banco)
@@ -220,7 +221,7 @@ def coletar(sessao, ua, tag, banco, saida, gerar_links=True, log=print):
                 continue
             por_cat[cat] = por_cat.get(cat, 0) + 1
             escolhidos.append((n, motivos, o, cat, grp))
-            if len(escolhidos) >= MAX_SUGESTOES:
+            if len(escolhidos) >= maximo:
                 break
         log(f"{len(vistos)} produtos lidos, {len(candidatos)} passaram nos filtros, {len(escolhidos)} escolhidos")
 
