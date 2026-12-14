@@ -1,0 +1,29 @@
+{
+  "firestore": {
+    "database": "(default)",
+    "location": "southamerica-east1",
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      "firestore.rules",
+      "firestore.indexes.json",
+      "**/.*",
+      "**/node_modules/**",
+      "CLAUDE*.md",
+      "README.md",
+      "*.env",
+      "*-chave*.json",
+      "*service-account*.json",
+      "*firebase-adminsdk*.json",
+      "tools/**",
+      "bot/**",
+      "bot-ofertas.js",
+      "apps-script/**",
+      "doc/**"
+    ]
+  }
+}

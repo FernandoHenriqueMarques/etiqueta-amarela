@@ -1,7 +1,10 @@
 """Coletor: busca ofertas no hub de afiliado, dá nota, escolhe as melhores e gera os links.
 
-Saída (modo demonstração do app): `bot-ofertas.js` na raiz do site, com as ofertas no mesmo
-formato de `mock-dados.js` (origem = bot). Histórico de preços e sugestões em data/ofertas.db.
+Saída (destino):
+  firestore (padrão)  grava em ofertas/{id do anúncio} no Firestore (ver firestore.py)
+  js                  `bot-ofertas.js` na raiz do site, no formato de `mock-dados.js`
+                      (origem = bot), para o modo demonstração do app
+Histórico de preços e sugestões em data/ofertas.db. Com dry_run nada é gravado (nem o banco).
 """
 import json
 import math
@@ -177,7 +180,8 @@ def mensagem(o, categoria_id, link):
 
 
 # ---------- execução ----------
-def coletar(sessao, ua, tag, banco, saida, gerar_links=True, log=print, maximo=None):
+def coletar(sessao, ua, tag, banco, saida, gerar_links=True, log=print, maximo=None,
+            destino="firestore", dry_run=False):
     maximo = maximo or MAX_SUGESTOES
     agora = datetime.now()
     em = agora.strftime("%Y-%m-%d %H:%M")
@@ -200,10 +204,11 @@ def coletar(sessao, ua, tag, banco, saida, gerar_links=True, log=print, maximo=N
                         vistos[o["item_id"]] = (o, c_, g_)
                 if len(cards) < 18:
                     break
-        for o, _, _ in vistos.values():
-            db.execute("INSERT OR REPLACE INTO precos VALUES (?,?,?,?,?)",
-                       (o["item_id"], em, o["preco"], o["preco_anterior"], o["comissao"]))
-        db.commit()
+        if not dry_run:
+            for o, _, _ in vistos.values():
+                db.execute("INSERT OR REPLACE INTO precos VALUES (?,?,?,?,?)",
+                           (o["item_id"], em, o["preco"], o["preco_anterior"], o["comissao"]))
+            db.commit()
 
         limite = (agora - timedelta(days=NAO_REPETIR_DIAS)).strftime("%Y-%m-%d %H:%M")
         recentes = {r[0] for r in db.execute("SELECT item_id FROM sugestoes WHERE em >= ?", (limite,))}
@@ -246,12 +251,21 @@ def coletar(sessao, ua, tag, banco, saida, gerar_links=True, log=print, maximo=N
         ofertas.append(of)
         db.execute("INSERT INTO sugestoes VALUES (?,?,?,?,?,?)",
                    (o["item_id"], em, n, link, cat, json.dumps(of, ensure_ascii=False)))
-    db.commit()
-    db.close()
 
-    js = ("// Gerado pelo bot de ofertas (bot/ofertas_bot/coletor.py). Não editar à mão.\n"
-          f"window.BOT_OFERTAS = {json.dumps({'gerado_em': em, 'ofertas': ofertas}, ensure_ascii=False, indent=1)};\n")
-    Path(saida).write_text(js)
+    try:
+        if destino == "firestore":
+            from .firestore import gravar
+            gravar(ofertas, dry_run=dry_run, log=log)
+        elif dry_run:
+            log(f"[dry-run] gravaria {len(ofertas)} ofertas em {saida}")
+        else:
+            js = ("// Gerado pelo bot de ofertas (bot/ofertas_bot/coletor.py). Não editar à mão.\n"
+                  f"window.BOT_OFERTAS = {json.dumps({'gerado_em': em, 'ofertas': ofertas}, ensure_ascii=False, indent=1)};\n")
+            Path(saida).write_text(js)
+        if not dry_run:
+            db.commit()   # só marca como sugerida (não repetir por 7 dias) se a gravação deu certo
+    finally:
+        db.close()
     for of in ofertas:
         log(f"  {of['nota']:>3}  {of['categoria_id'] or 'geral':8} {_brl(float(of['preco_pix'])):>12}  "
             f"{of['desconto_pct']:>3}% OFF  {of['produto'][:50]}  {of['link']}")

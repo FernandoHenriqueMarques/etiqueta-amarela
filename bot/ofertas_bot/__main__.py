@@ -7,7 +7,8 @@ Comandos:
              print + HTML em data/inspecao/. Feche a janela para terminar; a sessão
              (cookies) fica em data/sessao.json.
   exportar   (roda sozinho no fim do login) com a sessão salva, tira os prints do painel.
-  coletar    busca ofertas no hub, dá nota, gera links e grava ../bot-ofertas.js
+  coletar    busca ofertas no hub, dá nota, gera links e grava no Firestore
+             (--saida js: grava ../bot-ofertas.js, como antes; --dry-run: não grava nada)
   verificar  sem janela, usa só a sessão salva e tenta abrir as páginas do painel.
              Responde: a sessão ainda vale? (rodar no Mac e depois no MAC MINI SERVER)
 """
@@ -225,8 +226,8 @@ def verificar():
     sys.exit(0 if ok else 1)
 
 
-def coletar(sem_links=False, maximo=None):
-    """Busca ofertas no hub, dá nota e grava ../bot-ofertas.js para o app (demonstração)."""
+def coletar(sem_links=False, maximo=None, destino="firestore", dry_run=False):
+    """Busca ofertas no hub, dá nota e grava no Firestore (ou ../bot-ofertas.js)."""
     from .coletor import coletar as _coletar
     from .ml import SemLogin
     _prep()
@@ -236,10 +237,12 @@ def coletar(sem_links=False, maximo=None):
         sys.exit("Falta a etiqueta de afiliado: data/config.json {\"tag\": \"...\"} ou OFERTAS_TAG.")
     saida = Path(os.environ.get("OFERTAS_SAIDA") or BASE.parent / "bot-ofertas.js")
     try:
-        _coletar(SESSAO, _ua(), tag, DATA / "ofertas.db", saida, gerar_links=not sem_links, maximo=maximo)
+        _coletar(SESSAO, _ua(), tag, DATA / "ofertas.db", saida, gerar_links=not sem_links,
+                 maximo=maximo, destino=destino, dry_run=dry_run)
     except SemLogin as e:
         sys.exit(f"Sessão expirou ({e}). Faça o login de novo.")
-    print(f"Gravado: {saida}")
+    if destino == "js" and not dry_run:
+        print(f"Gravado: {saida}")
 
 
 def main():
@@ -247,9 +250,13 @@ def main():
     p.add_argument("comando", choices=["login", "verificar", "exportar", "coletar"])
     p.add_argument("--sem-links", action="store_true", help="coletar sem gerar links meli.la")
     p.add_argument("--max", type=int, help="quantas sugestões no máximo (padrão: MAX_SUGESTOES do coletor)")
+    p.add_argument("--saida", choices=["firestore", "js"], default="firestore",
+                   help="onde gravar: firestore (padrão) ou js (../bot-ofertas.js, demonstração)")
+    p.add_argument("--dry-run", action="store_true",
+                   help="coleta e mostra o que faria, sem gravar nada (Firestore, .js nem banco local)")
     a = p.parse_args()
     if a.comando == "coletar":
-        coletar(a.sem_links, a.max)
+        coletar(a.sem_links, a.max, a.saida, a.dry_run)
     else:
         {"login": login, "verificar": verificar, "exportar": exportar}[a.comando]()
 

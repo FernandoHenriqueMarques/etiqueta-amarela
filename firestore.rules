@@ -1,0 +1,39 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function logado() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    function docAprovado() {
+      return /databases/$(database)/documents/aprovados/$(request.auth.token.email);
+    }
+    function aprovado() { return logado() && exists(docAprovado()); }
+    function admin()    { return aprovado() && get(docAprovado()).data.papel == 'admin'; }
+
+    match /ofertas/{id} {
+      allow read, update: if aprovado();          // criar/apagar: só o servidor (Admin SDK)
+    }
+
+    match /mensagens/{id} {
+      allow read: if aprovado();
+      allow create, update: if aprovado()
+        && request.resource.data.status in ['agendada', 'cancelada'];
+      allow delete: if admin();
+    }
+
+    match /grupos/{id} {
+      allow read:  if aprovado();
+      allow write: if admin();
+    }
+    match /config/{id} {
+      allow read:  if aprovado();
+      allow write: if admin();
+    }
+
+    match /aprovados/{email} {
+      allow read:  if logado() && (request.auth.token.email == email || admin());
+      allow write: if admin();
+    }
+  }
+}

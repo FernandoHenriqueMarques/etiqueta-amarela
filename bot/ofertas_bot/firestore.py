@@ -1,0 +1,113 @@
+"""Grava as ofertas escolhidas pelo coletor em `ofertas/{id do anúncio}` no Firestore.
+
+Usa o Admin SDK (passa por cima das regras): a chave da conta de serviço fica FORA do
+repositório e o caminho vem de GOOGLE_APPLICATION_CREDENTIALS (no `.env` da raiz do repo).
+
+- Oferta nova: cria com todos os campos e status "pendente".
+- Oferta que já existe: o link expira e preço/condições mudam, então tudo o que foi coletado
+  é regravado; ficam como estavam só `status` (decisão de vocês) e `coletadaEm`.
+"""
+import os
+import sys
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parents[2]
+COLECAO = "ofertas"
+LOJA = "mercadolivre"
+# Recapturados a cada coleta (tudo menos status e coletadaEm).
+COLETADOS = ["titulo", "preco", "precoAntigo", "desconto", "link", "imagem", "loja",
+             "mensagem", "nota", "motivos"]
+
+
+def _carregar_env():
+    env = RAIZ / ".env"
+    if not env.exists():
+        return
+    for linha in env.read_text().splitlines():
+        linha = linha.strip()
+        if linha and not linha.startswith("#") and "=" in linha:
+            k, v = linha.split("=", 1)
+            os.environ.setdefault(k.strip(), v.strip().strip("'\""))
+
+
+def _cliente():
+    _carregar_env()
+    cred = os.environ.get("GOOGLE_APPLICATION_CREDENTIALS")
+    if not cred or not Path(cred).exists():
+        sys.exit("Falta a chave do Firebase: GOOGLE_APPLICATION_CREDENTIALS no .env da raiz "
+                 "apontando para o .json da conta de serviço (fora do repositório).")
+    import firebase_admin
+    from firebase_admin import credentials, firestore
+    if not firebase_admin._apps:
+        firebase_admin.initialize_app(credentials.Certificate(cred))
+    return firestore.client()
+
+
+def _numero(txt, tipo=float):
+    try:
+        return tipo(float(txt)) if str(txt).strip() != "" else None
+    except ValueError:
+        return None
+
+
+def documento(of):
+    """Oferta no formato do coletor -> campos do documento no Firestore."""
+    return {
+        "titulo": of["produto"],
+        "preco": _numero(of["preco_pix"]),
+        "precoAntigo": _numero(of["preco_anterior"]),
+        "desconto": _numero(of["desconto_pct"], int) or 0,
+        "link": of["link"],
+        "imagem": of["imagem"],
+        "loja": LOJA,
+        "mensagem": of["mensagem"],
+        "nota": of["nota"],
+        "motivos": of["motivos"],
+    }
+
+
+def id_anuncio(of):
+    return of["id"].removeprefix("bot-")
+
+
+def _resumo(v):
+    s = str(v).replace("\n", " ")
+    return s if len(s) <= 40 else s[:37] + "…"
+
+
+def gravar(ofertas, dry_run=False, log=print):
+    """Cria/atualiza as ofertas. Com dry_run só lê o Firestore e mostra o que faria."""
+    from firebase_admin import firestore
+    db = _cliente()
+    col = db.collection(COLECAO)
+    docs = {id_anuncio(of): documento(of) for of in ofertas}
+    refs = {i: col.document(i) for i in docs}
+    existentes = {s.id: s.to_dict() for s in db.get_all(list(refs.values())) if s.exists}
+
+    agora = firestore.SERVER_TIMESTAMP
+    batch = db.batch()
+    novas = atualizadas = 0
+    titulo = "[dry-run] nada será gravado" if dry_run else "gravando"
+    log(f"Firestore ({titulo}): {len(docs)} ofertas, {len(existentes)} já existem")
+    for i, doc in docs.items():
+        if i in existentes:
+            antes = existentes[i]
+            mudou = [k for k in COLETADOS if antes.get(k) != doc[k]]
+            log(f"  ATUALIZA {i}  status mantido: {antes.get('status')}")
+            for k in mudou:
+                log(f"      {k}: {_resumo(antes.get(k))}  ->  {_resumo(doc[k])}")
+            batch.update(refs[i], {**doc, "atualizadaEm": agora})
+            atualizadas += 1
+        else:
+            log(f"  NOVA     {i}  R$ {doc['preco']}  ({doc['desconto']}% OFF)  nota {doc['nota']}  "
+                f"{doc['titulo'][:45]}")
+            batch.create(refs[i], {**doc, "status": "pendente", "coletadaEm": agora,
+                                   "atualizadaEm": agora})
+            novas += 1
+    if dry_run:
+        log(f"[dry-run] criaria {novas} e atualizaria {atualizadas}. Nada foi gravado.")
+        return novas, atualizadas
+    if docs:
+        batch.commit()
+    log(f"Firestore: {novas} criadas, {atualizadas} atualizadas.")
+    return novas, atualizadas

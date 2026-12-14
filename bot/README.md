@@ -2,13 +2,21 @@
 
 Plano em `../doc/BotOfertas.md`.
 
-## Coletar ofertas (modo demonstração)
+## Coletar ofertas
 `data/config.json` (fora do git) precisa ter `{"tag": "<etiqueta de afiliado>"}`.
 ```sh
-.venv/bin/python -m ofertas_bot coletar             # busca, dá nota, gera links, grava ../bot-ofertas.js
+.venv/bin/python -m ofertas_bot coletar             # busca, dá nota, gera links, grava no Firestore
+.venv/bin/python -m ofertas_bot coletar --dry-run   # mostra o que gravaria; não grava nada
+.venv/bin/python -m ofertas_bot coletar --saida js  # grava ../bot-ofertas.js (modo demonstração)
 .venv/bin/python -m ofertas_bot coletar --sem-links # só para testar a nota, sem criar links
 .venv/bin/python -m ofertas_bot coletar --max 5   # no máximo 5 sugestões
 ```
+Firestore: documento `ofertas/{id do anúncio}` (ex.: `MLB123…`) com `titulo, preco, precoAntigo,
+desconto, link, imagem, loja, mensagem, nota, motivos, status, coletadaEm, atualizadaEm`.
+Oferta nova entra com `status: "pendente"`; se ela voltar numa coleta posterior, tudo o que foi
+coletado é regravado (o link expira), menos `status` e `coletadaEm`.
+A chave da conta de serviço fica fora do repo; o caminho vai em `GOOGLE_APPLICATION_CREDENTIALS`
+no `.env` da raiz (fora do git).
 Histórico de preços e sugestões em `data/ofertas.db` (SQLite). Pesos, filtros e categorias no
 topo de `ofertas_bot/coletor.py`. Uma oferta sugerida não volta por 7 dias.
 
