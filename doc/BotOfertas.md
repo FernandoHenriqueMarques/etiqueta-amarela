@@ -1,8 +1,8 @@
 # Bot de ofertas — plano (2026-12-05)
 
-Status (2026-12-08): **viabilidade confirmada; coletor rodando em modo demonstração.**
+Status (2026-12-14): **coletor gravando no Firestore (`ofertas/{id do anúncio}`); painel lê de lá.**
 O bot (`bot/`) lê as ofertas do hub de afiliado, dá nota, gera os links `meli.la` e grava
-`bot-ofertas.js`, que o app de demonstração junta à fila de Aprovar (origem = bot).
+`bot-ofertas.js` (formato antigo, só com `--saida js`). O padrão agora é o Firestore.
 
 ## O que aprendemos no teste (2026-12-08)
 - **Login:** o ML recusa o login num navegador controlado por automação ("limite de tentativas").

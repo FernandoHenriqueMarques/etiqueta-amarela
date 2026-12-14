@@ -251,7 +251,7 @@ def main():
     p.add_argument("--sem-links", action="store_true", help="coletar sem gerar links meli.la")
     p.add_argument("--max", type=int, help="quantas sugestões no máximo (padrão: MAX_SUGESTOES do coletor)")
     p.add_argument("--saida", choices=["firestore", "js"], default="firestore",
-                   help="onde gravar: firestore (padrão) ou js (../bot-ofertas.js, demonstração)")
+                   help="onde gravar: firestore (padrão) ou js (../bot-ofertas.js, formato antigo)")
     p.add_argument("--dry-run", action="store_true",
                    help="coleta e mostra o que faria, sem gravar nada (Firestore, .js nem banco local)")
     a = p.parse_args()

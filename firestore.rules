@@ -24,7 +24,12 @@ service cloud.firestore {
 
     match /grupos/{id} {
       allow read:  if aprovado();
-      allow write: if admin();
+      // Qualquer aprovado pede a criação (status "criar") ou pede de novo depois de um erro.
+      // "pronto"/"erro", jid e convite quem grava é o servidor (Admin SDK).
+      allow create: if admin() || (aprovado() && request.resource.data.status == 'criar');
+      allow update: if admin()
+        || (aprovado() && resource.data.status == 'erro' && request.resource.data.status == 'criar');
+      allow delete: if admin();
     }
     match /config/{id} {
       allow read:  if aprovado();

@@ -11,14 +11,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
 <style>
-    :root {
+  :root {
     color-scheme: light;
     --amarelo: #FFD21F; --tinta: #15233B; --suave: #4F5A6E; --fundo: #E9ECF0; --cartao: #FFFFFF;
-    --linha: #D5DAE1; --chip: #F1F3F6; --vermelho: #D7362B; --vermelho-texto: #B3261E; --vermelho-suave: #FBE7E5;
-    --verde: #0E8A4F; --verde-texto: #0B6E3F; --verde-suave: #E2F4EA; --azul: #1D5FD1; --alerta: #8A4B00; --alerta-suave: #FFF1D6;
+    --linha: #D5DAE1; --chip: #F1F3F6; --vermelho: #D7362B; --vermelho-texto: #B3261E; --vermelho-suave: #FDE4E1;
+    --verde: #0E8A4F; --verde-texto: #0B6E3F; --verde-suave: #DDF3E6; --azul: #1D5FD1; --alerta: #8A4B00; --alerta-suave: #FFF1D6;
     --chat: #EFEAE2; --bolha: #D9FDD3; --bolha-tinta: #111B21; --bolha-meta: #667781; --link: #027EB5;
   }
-    * { box-sizing: border-box; }
+  * { box-sizing: border-box; }
   html, body { margin: 0; background: var(--fundo); color: var(--tinta); }
   body { font: 15px/1.45 "Archivo", system-ui, sans-serif; }
   button, input, textarea, select { font: inherit; color: inherit; }
@@ -27,35 +27,39 @@
   [hidden] { display: none !important; }
   .app { max-width: 640px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
 
+  /* Entrar / sem acesso */
+  .porta { max-width: 640px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
+  .porta.entrar { background: var(--amarelo); }
+  .marca { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 32px 24px; text-align: center; }
+  .marca h1 { margin: 0; font-size: 40px; line-height: 42px; font-weight: 900; font-stretch: 75%; font-variation-settings: "wdth" 75; }
+  .marca p { margin: 6px 0 0; font-size: 17px; font-weight: 600; }
+  .cartao-entrar { background: var(--cartao); border-radius: 24px 24px 0 0; padding: 28px 20px calc(32px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 16px; box-shadow: 0 -2px 12px rgba(21,35,59,.10); }
+  .cartao-entrar h2 { margin: 0; font-size: 22px; font-weight: 850; font-stretch: 75%; font-variation-settings: "wdth" 75; }
+  .sem-acesso main { flex: 1 1 auto; padding: 40px 20px 24px; display: flex; flex-direction: column; gap: 20px; }
+  .sem-acesso h1 { margin: 0; font-size: 28px; line-height: 32px; font-weight: 900; font-stretch: 75%; font-variation-settings: "wdth" 75; }
+  .cadeado { width: 64px; height: 64px; border-radius: 50%; background: var(--tinta); color: var(--amarelo); display: flex; align-items: center; justify-content: center; }
+  .email-caixa { background: var(--cartao); border-radius: 12px; padding: 14px 16px; font-size: 16px; font-weight: 700; box-shadow: 0 1px 2px rgba(21,35,59,.12); overflow-wrap: anywhere; }
+  .texto-suave { margin: 0; font-size: 16px; line-height: 23px; color: var(--suave); }
+  .rodape-fixo { padding: 12px 16px calc(24px + env(safe-area-inset-bottom)); background: var(--cartao); border-top: 1px solid var(--linha); }
+  .carregando { min-height: 100vh; display: flex; align-items: center; justify-content: center; color: var(--suave); font-weight: 600; }
+
   /* Cabeçalho */
   .topo { background: var(--amarelo); color: #15233B; padding: 14px 16px 12px; position: sticky; top: 0; z-index: 5; }
   .topo-linha { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 32px; }
-  .titulo { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 20px; font-weight: 850; font-stretch: 75%; font-variation-settings: "wdth" 75; flex: 1 1 auto; white-space: nowrap; }
-  .selo-demo { font-size: 12px; font-weight: 700; background: rgba(21,35,59,.1); padding: 4px 8px; border-radius: 6px; white-space: nowrap; }
-  .contador { font-weight: 700; white-space: nowrap; }
+  .titulo { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 20px; font-weight: 850; font-stretch: 75%; font-variation-settings: "wdth" 75; flex: 1 1 auto; white-space: nowrap; min-width: 0; }
+  .titulo button { display: inline-flex; align-items: center; gap: 10px; border: 0; background: none; padding: 0; min-height: 44px; font: inherit; color: inherit; }
+  .contador { font-weight: 700; white-space: nowrap; font-size: 13.5px; }
   .progresso { display: flex; gap: 4px; margin-top: 10px; }
   .progresso span { flex: 1 1 0; height: 4px; border-radius: 2px; background: rgba(21,35,59,.2); }
   .progresso span.on { background: #15233B; }
   .sub { display: flex; gap: 4px; margin-top: 10px; overflow-x: auto; scrollbar-width: none; }
   .sub button { border: 0; background: rgba(21,35,59,.08); color: #15233B; border-radius: 999px; padding: 7px 12px; font-size: 13.5px; font-weight: 650; white-space: nowrap; }
   .sub button.on { background: #15233B; color: var(--amarelo); }
-  .btn-colar { border: 0; background: #15233B; color: #FFD21F; border-radius: 999px; min-height: 36px; padding: 0 14px; font-size: 14px; font-weight: 750; white-space: nowrap; }
   .progresso-linha { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
   .progresso-linha .progresso { flex: 1 1 auto; margin-top: 0; }
-  .contador { font-size: 13.5px; }
   .ajuda-btn { flex: none; width: 36px; height: 36px; border-radius: 50%; background: rgba(21,35,59,.1); color: #15233B; display: inline-flex; align-items: center; justify-content: center;
     font-weight: 850; font-size: 17px; text-decoration: none; }
   .ajuda-btn:hover { background: rgba(21,35,59,.18); }
-  .verificacoes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
-  .verificacoes li { display: flex; align-items: center; gap: 8px; }
-  .verificacoes li.erro { color: var(--vermelho-texto); font-weight: 650; }
-  .verificacoes li.aviso { color: var(--alerta); font-weight: 600; }
-  .vf { width: 20px; height: 20px; border-radius: 50%; flex: none; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 900; color: #fff; }
-  .vf.ok { background: var(--verde); } .vf.aviso { background: #C77700; } .vf.erro { background: var(--vermelho); }
-  .item.lido { background: var(--chip); }
-  .exemplos { display: flex; flex-wrap: wrap; gap: 6px; }
-  .exemplo { border: 1px solid var(--linha); background: var(--cartao); border-radius: 8px; padding: 0 10px; min-height: 36px; font-size: 13px; color: var(--azul); font-weight: 600; }
-  .lendo { font-weight: 600; }
 
   main { flex: 1 1 auto; display: flex; flex-direction: column; }
   .conteudo { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
@@ -99,14 +103,14 @@
   .btn-agora { width: 100%; background: var(--verde); color: #fff; }
   .btn-agendar { flex: 2 1 0; background: var(--azul); color: #fff; }
   .btn-neutro { flex: 1 1 0; background: var(--chip); color: var(--tinta); font-weight: 650; }
-  .btn-cheio { width: 100%; background: #15233B; color: #FFD21F; }
+  .btn-cheio { width: 100%; background: #15233B; color: #FFD21F; min-height: 56px; font-size: 17px; }
+  .btn-contorno { width: 100%; background: var(--cartao); color: var(--tinta); box-shadow: inset 0 0 0 2px var(--tinta); }
   .btn-tracejado { width: 100%; background: none; color: var(--tinta); border: 1.5px dashed #8A93A3; font-weight: 700; }
   .btn:disabled { opacity: .45; cursor: not-allowed; }
-  
+
   /* Listas */
   .item { background: var(--cartao); border-radius: 14px; padding: 12px; display: flex; gap: 12px; align-items: center; }
   .mini { width: 52px; height: 52px; border-radius: 10px; border: 1px solid var(--linha); background: #fff; object-fit: contain; flex: none; display: flex; align-items: center; justify-content: center; color: #8A93A3; }
-  .mini.p { width: 40px; height: 40px; border-radius: 8px; }
   .item .txt { flex: 1 1 auto; min-width: 0; }
   .item .t1 { font-weight: 650; font-size: 14.5px; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .item .t2 { font-size: 13px; color: var(--suave); margin-top: 3px; }
@@ -115,73 +119,57 @@
   /* Formulários */
   .campo { display: flex; flex-direction: column; gap: 6px; }
   .campo > label, .rotulo { font-size: 14px; font-weight: 700; }
-  .campo input[type=text], .campo input[type=url], .campo input[type=number], .campo input[type=date], .campo input[type=time] {
+  .campo input[type=text], .campo input[type=time] {
     height: 48px; border: 1.5px solid var(--linha); border-radius: 12px; padding: 0 14px; font-size: 16px; background: var(--cartao); width: 100%; color-scheme: light; }
   .campo input:focus { border-color: var(--tinta); outline: none; box-shadow: 0 0 0 3px rgba(29,95,209,.25); }
-  .dupla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .ajuda { font-size: 13px; color: var(--suave); margin: 0; line-height: 1.4; }
   .ajuda.erro { color: var(--vermelho-texto); font-weight: 600; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-  .chip { border: 0; min-height: 44px; padding: 0 16px; border-radius: 999px; background: var(--cartao); color: var(--tinta); font-size: 15px; font-weight: 600; }
+  .chip { border: 0; min-height: 44px; padding: 0 16px; border-radius: 999px; background: var(--chip); color: var(--tinta); font-size: 15px; font-weight: 600; }
   .chip.on { background: #15233B; color: #FFD21F; font-weight: 750; }
-    .chip.novo { background: none; border: 1.5px dashed #8A93A3; }
-  .caixa { background: var(--cartao); border-radius: 14px; overflow: hidden; }
+  .caixa { background: var(--cartao); border-radius: 14px; overflow: hidden; border: 1px solid var(--linha); }
   .check { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-bottom: 1px solid var(--linha); cursor: pointer; }
   .check:last-child { border-bottom: 0; }
   .check input { width: 22px; height: 22px; accent-color: #15233B; flex: none; }
   .check .t1 { font-weight: 650; }
   .check .t2 { font-size: 13px; color: var(--suave); }
-  .marca-check { display: flex; align-items: center; gap: 10px; font-size: 15px; min-height: 36px; }
-  .marca-check input { width: 22px; height: 22px; accent-color: #15233B; }
 
   /* Grupos */
-  .cat { background: var(--cartao); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+  .cat { background: var(--cartao); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
   .cat-topo { display: flex; align-items: center; gap: 12px; }
   .cat-topo .txt { flex: 1 1 auto; min-width: 0; }
-  .cat-nome { font-size: 16px; font-weight: 750; }
+  .cat-nome { font-size: 16px; font-weight: 750; overflow-wrap: anywhere; }
   .cat-grupo { font-size: 13px; color: var(--suave); }
-  .aviso-tag { font-size: 12px; font-weight: 700; color: var(--alerta); background: var(--alerta-suave); padding: 3px 8px; border-radius: 6px; white-space: nowrap; }
-  .numeros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .num b { display: block; font-size: 22px; font-weight: 850; font-stretch: 75%; font-variation-settings: "wdth" 75; font-variant-numeric: tabular-nums; }
-  .num span { font-size: 12.5px; color: var(--suave); }
-  .mais { color: var(--verde-texto); font-weight: 700; }
-  .menos { color: var(--vermelho-texto); font-weight: 700; }
-  .cat-acoes { display: flex; gap: 8px; }
-  .cat-acoes .btn-peq { flex: 1 1 0; }
+  .selo { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 6px; white-space: nowrap; }
+  .selo.pronto { color: var(--verde-texto); background: var(--verde-suave); }
+  .selo.criar { color: var(--tinta); background: #FFF4C2; }
+  .selo.erro { color: var(--vermelho-texto); background: var(--vermelho-suave); }
+  .convite { display: flex; align-items: center; gap: 8px; background: #F3F5F8; border-radius: 10px; padding: 4px 4px 4px 12px; }
+  .convite span { flex: 1 1 auto; min-width: 0; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .convite button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 8px; background: #15233B; color: #FFD21F; font-size: 14px; font-weight: 750; flex: none; }
+  .btn-tentar { align-self: flex-start; min-height: 44px; padding: 0 16px; border: 0; border-radius: 10px; background: var(--cartao); color: var(--tinta); box-shadow: inset 0 0 0 2px var(--tinta); font-size: 14px; font-weight: 750; }
 
-  /* Desempenho */
-  .seg { display: inline-flex; align-self: flex-start; background: var(--cartao); border-radius: 10px; padding: 3px; }
-  .seg button { border: 0; background: none; border-radius: 8px; min-height: 38px; padding: 0 14px; font-size: 14px; font-weight: 600; }
-  .seg button.on { background: #15233B; color: #fff; font-weight: 700; }
-    .kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .kpi { background: var(--cartao); border-radius: 12px; padding: 12px; }
-  .kpi .r { font-size: 13px; color: var(--suave); }
-  .kpi b { display: block; font-size: 28px; font-weight: 850; font-stretch: 75%; font-variation-settings: "wdth" 75; font-variant-numeric: tabular-nums; line-height: 1.15; }
-  .kpi .d { font-size: 12.5px; color: var(--suave); }
-  .kpi.futuro b { color: #8A93A3; }
-  .bloco { background: var(--cartao); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
-  .bloco h2 { margin: 0; font-size: 15px; font-weight: 700; }
-  .linha-pub { display: flex; align-items: center; gap: 10px; font-size: 14px; }
-  .linha-pub .t1 { flex: 1 1 auto; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .linha-pub .t2 { font-size: 12.5px; color: var(--suave); white-space: nowrap; }
-  .grupo-sel { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
-  .grupo-sel .chip { min-height: 40px; padding: 0 14px; font-size: 14px; white-space: nowrap; }
-
-  /* Folha (sobe de baixo) */
+  /* Folha (sobe de baixo) e menu da conta */
   .veu { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(13,21,36,.55); z-index: 20; display: flex; align-items: flex-end; justify-content: center; }
+  .veu.no-topo { align-items: flex-start; }
   .folha { background: var(--cartao); width: 100%; max-width: 640px; max-height: 92vh; overflow-y: auto; border-radius: 24px 24px 0 0;
     padding: 10px 20px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 16px; animation: sobe .22s ease-out; }
   @keyframes sobe { from { transform: translateY(40px); opacity: .6; } to { transform: none; opacity: 1; } }
   .alca { align-self: center; width: 40px; height: 5px; border-radius: 3px; background: var(--linha); }
   .folha h2 { margin: 0; font-size: 20px; font-weight: 800; font-stretch: 85%; font-variation-settings: "wdth" 85; }
   .folha .resumo { display: flex; gap: 12px; align-items: center; }
+  .menu-conta { margin: 70px 12px 0; width: 300px; max-width: calc(100% - 24px); background: var(--cartao); border-radius: 16px; box-shadow: 0 8px 24px rgba(21,35,59,.25); padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+  .menu-conta .quem { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .menu-conta .quem div { min-width: 0; }
+  .menu-conta .email { font-size: 15px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .btn-sair { min-height: 48px; border: 0; border-radius: 12px; background: var(--cartao); box-shadow: inset 0 0 0 2px var(--vermelho); color: var(--vermelho-texto); font-size: 16px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px; }
   .divisor { display: flex; align-items: center; gap: 10px; color: var(--suave); font-size: 13.5px; }
   .divisor::before, .divisor::after { content: ""; flex: 1 1 0; height: 1px; background: var(--linha); }
+  .grade2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .grade4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-  .grade3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .opc { border: 0; min-height: 44px; border-radius: 10px; background: var(--chip); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
   .opc.on { background: #15233B; color: #FFD21F; font-weight: 750; }
-    .avisos { display: flex; flex-direction: column; gap: 6px; }
+  .avisos { display: flex; flex-direction: column; gap: 6px; }
   .avisos p { margin: 0; font-size: 13.5px; background: var(--alerta-suave); color: var(--alerta); border-radius: 8px; padding: 8px 10px; font-weight: 600; }
   .linha-btns { display: flex; gap: 8px; }
 
@@ -192,11 +180,12 @@
 </style>
 </head>
 <body>
-<div class="app">
+<div id="porta"><div class="carregando">Carregando…</div></div>
+<div class="app" id="app" hidden>
   <header class="topo" id="topo"></header>
   <main id="main"></main>
 </div>
-<nav class="abas" aria-label="Seções do painel"><div id="abas">
+<nav class="abas" id="nav" aria-label="Seções do painel" hidden><div id="abas">
   <button data-aba="aprovar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Aprovar<span class="n" id="n-aprovar" hidden></span></button>
   <button data-aba="grupos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.4 3-5 6-5s5.4 1.6 6 5"/><path d="M16 5.2a3 3 0 0 1 0 5.6M18 14.4c1.7.7 2.7 2.2 3 4.6"/></svg>Grupos</button>
   <button data-aba="desempenho"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>Desempenho</button>
@@ -204,461 +193,435 @@
 <div id="folha"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="config.js"></script>
-<script src="mock-dados.js"></script>
-<script src="bot-ofertas.js"></script>
-<script>
-(function () {
-  'use strict';
-  var API = (window.PAINEL_CONFIG && window.PAINEL_CONFIG.API_URL) || '';
-  // Fase 1: só modo demonstração. Tudo fica em memória e volta ao início ao recarregar.
-  var D = JSON.parse(JSON.stringify(window.MOCK_DADOS));
-  // Ofertas reais escolhidas pelo bot (bot-ofertas.js) entram no lugar das de exemplo com origem "bot".
-  if (window.BOT_OFERTAS && window.BOT_OFERTAS.ofertas && window.BOT_OFERTAS.ofertas.length) {
-    D.ofertas = D.ofertas.filter(function (o) { return o.origem !== 'bot' || o.status !== 'pendente'; })
-      .concat(JSON.parse(JSON.stringify(window.BOT_OFERTAS.ofertas)));
-  }
-  var $ = function (id) { return document.getElementById(id); };
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
+import { getAuth, onAuthStateChanged, signInWithPopup, signInWithCredential, GoogleAuthProvider, signOut, connectAuthEmulator }
+  from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+import { getFirestore, connectFirestoreEmulator, collection, doc, getDoc, onSnapshot, query, where, writeBatch, updateDoc, addDoc, serverTimestamp, Timestamp }
+  from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 
-  var estado = {
-    aba: ['aprovar', 'grupos', 'desempenho'].indexOf(ler('ea_aba', 'aprovar')) >= 0 ? ler('ea_aba', 'aprovar') : 'aprovar',
-    filtroAprovar: 'pendente',
-    indice: 0,
-    editando: false,
-    periodo: 7,
-    grupoDesempenho: ler('ea_grupo', 'g-casa'),
-    folhaClique: null
+// Configuração do app web "Painel" (pública por natureza; quem protege os dados são as regras do Firestore).
+const app = initializeApp({
+  apiKey: 'AIzaSyDCyYkMrcESky5kV-WoEsKUHvoB_C79rbQ',
+  authDomain: 'clube-etiqueta-amarela.firebaseapp.com',
+  projectId: 'clube-etiqueta-amarela',
+  storageBucket: 'clube-etiqueta-amarela.firebasestorage.app',
+  messagingSenderId: '923820760004',
+  appId: '1:923820760004:web:a452037d1383dbe3692291'
+});
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+// Testes locais: ?emulador (só em localhost) usa os emuladores do Firebase; &como=<e-mail> entra sem Google.
+const params = new URLSearchParams(location.search);
+const EMULADOR = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && params.has('emulador');
+if (EMULADOR) {
+  connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
+  connectFirestoreEmulator(db, '127.0.0.1', 8085);
+}
+
+const $ = (id) => document.getElementById(id);
+const CATEGORIAS = [{ id: 'casa', nome: 'Casa' }, { id: 'tenis', nome: 'Tênis' }, { id: 'perfumes', nome: 'Perfumes' }, { id: 'geral', nome: 'Geral' }];
+const PAPEL = { admin: 'Administrador', moderador: 'Moderador' };
+const LOGO = '<svg width="28" height="28" viewBox="0 0 34 34" aria-hidden="true"><g transform="rotate(-12 17 17)"><path d="M10 7h17a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H10l-6-10z" fill="#15233B"/><circle cx="10.5" cy="17" r="2.3" fill="#FFD21F"/></g></svg>';
+
+const estado = {
+  usuario: null, papel: '',
+  ofertas: [], mensagens: [], grupos: [], carregou: { ofertas: false, mensagens: false, grupos: false },
+  aba: ['aprovar', 'grupos', 'desempenho'].indexOf(ler('ea_aba', 'aprovar')) >= 0 ? ler('ea_aba', 'aprovar') : 'aprovar',
+  filtroAprovar: 'pendente', indice: 0, editando: false,
+  escolha: {},            // grupos escolhidos em "Trocar", por oferta (só nesta sessão)
+  folhaClique: null
+};
+let desligar = [];
+
+// ---------- utilidades ----------
+function ler(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }
+function gravar(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function safeUrl(u) { return /^https:\/\//.test(u || '') ? u : ''; }
+function pad(n) { return (n < 10 ? '0' : '') + n; }
+function data(v) { return v && v.toDate ? v.toDate() : v instanceof Date ? v : null; }
+function diaStr(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function hhmm(d) { return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+function diaMais(n) { const d = new Date(); d.setDate(d.getDate() + n); return diaStr(d); }
+function quando(v) {
+  const d = data(v); if (!d) return 'agora';
+  const dia = diaStr(d);
+  const rot = dia === diaMais(0) ? 'hoje' : dia === diaMais(1) ? 'amanhã' : dia === diaMais(-1) ? 'ontem' : pad(d.getDate()) + '/' + pad(d.getMonth() + 1);
+  return rot + ', ' + hhmm(d);
+}
+function ms(v) { const d = data(v); return d ? d.getTime() : Infinity; }
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('show'), 2800); }
+function falhou(e) { console.error(e); toast(e && e.code === 'permission-denied' ? 'Sem permissão para isso.' : 'Não deu certo. Tente de novo.'); }
+function iniciais(nome) { return ((nome || '').replace(/^Etiqueta Amarela\s*/i, '').slice(0, 1) || 'E').toUpperCase(); }
+function nomeCategoria(id) { const c = CATEGORIAS.find((x) => x.id === (id || 'geral')); return c ? c.nome : id; }
+
+function whatsapp(texto) {
+  let h = esc(texto);
+  h = h.replace(/```([\s\S]+?)```/g, '<code>$1</code>');
+  h = h.replace(/(^|[\s(])\*(?!\s)([^*\n]+?)\*(?=$|[\s.,!?:;)])/gm, '$1<b>$2</b>');
+  h = h.replace(/(^|[\s(])_(?!\s)([^_\n]+?)_(?=$|[\s.,!?:;)])/gm, '$1<i>$2</i>');
+  h = h.replace(/(^|[\s(])~(?!\s)([^~\n]+?)~(?=$|[\s.,!?:;)])/gm, '$1<s>$2</s>');
+  h = h.replace(/https:\/\/[^\s<]+/g, (u) => '<a href="' + u + '" target="_blank" rel="noopener">' + u + '</a>');
+  return h;
+}
+function miniatura(img) {
+  const u = safeUrl(img);
+  return u ? '<img class="mini" alt="" loading="lazy" src="' + esc(u) + '">'
+    : '<span class="mini" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 4h9a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-9l-6-8z"/></svg></span>';
+}
+
+// ---------- dados ----------
+const pendentes = () => estado.ofertas.filter((o) => o.status === 'pendente').sort((a, b) => ms(a.coletadaEm) - ms(b.coletadaEm));
+const recusadas = () => estado.ofertas.filter((o) => o.status === 'nao').sort((a, b) => ms(b.decididaEm) - ms(a.decididaEm));
+const agendadas = () => estado.mensagens.slice().sort((a, b) => ms(a.agendadaPara) - ms(b.agendadaPara));
+const grupo = (id) => estado.grupos.find((g) => g.id === id);
+const prontos = () => estado.grupos.filter((g) => g.status === 'pronto');
+function gruposDa(o) {
+  if (estado.escolha[o.id]) return estado.escolha[o.id].map(grupo).filter((g) => g && g.status === 'pronto');
+  const cat = o.categoria || 'geral';
+  const g = prontos().find((x) => x.categoria === cat) || prontos().find((x) => x.categoria === 'geral');
+  return g ? [g] : [];
+}
+
+function ouvir() {
+  desligar.forEach((f) => f()); desligar = [];
+  const erro = (e) => { console.error(e); toast('Erro ao ler os dados.'); };
+  desligar.push(onSnapshot(query(collection(db, 'ofertas'), where('status', 'in', ['pendente', 'nao'])), (s) => {
+    estado.ofertas = s.docs.map((d) => ({ id: d.id, ...d.data() })); estado.carregou.ofertas = true; render();
+  }, erro));
+  desligar.push(onSnapshot(query(collection(db, 'mensagens'), where('status', '==', 'agendada')), (s) => {
+    estado.mensagens = s.docs.map((d) => ({ id: d.id, ...d.data() })); estado.carregou.mensagens = true; render();
+  }, erro));
+  desligar.push(onSnapshot(collection(db, 'grupos'), (s) => {
+    estado.grupos = s.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (a.nome || '').localeCompare(b.nome || '')); estado.carregou.grupos = true; render();
+  }, erro));
+}
+
+// ---------- entrar / sem acesso ----------
+function mostrarPorta(html, classe) {
+  $('app').hidden = true; $('nav').hidden = true; fecharFolha();
+  $('porta').hidden = false; $('porta').innerHTML = '<div class="porta ' + classe + '">' + html + '</div>';
+}
+function telaEntrar() {
+  mostrarPorta('<div class="marca"><svg width="88" height="88" viewBox="0 0 34 34" aria-hidden="true"><g transform="rotate(-12 17 17)"><path d="M10 7h17a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H10l-6-10z" fill="#15233B"/><circle cx="10.5" cy="17" r="2.3" fill="#FFD21F"/></g></svg>' +
+    '<div><h1>Etiqueta Amarela</h1><p>Painel de curadoria</p></div></div>' +
+    '<section class="cartao-entrar"><div><h2>Entrar</h2><p class="texto-suave" style="font-size:15px;line-height:21px;margin-top:6px">Use a conta Google que foi liberada para a curadoria. Ninguém mais vê as ofertas.</p></div>' +
+    '<button class="btn btn-cheio" data-act="entrar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>Entrar com Google</button></section>', 'entrar');
+}
+function telaSemAcesso(email) {
+  mostrarPorta('<header class="topo"><div class="topo-linha"><span class="titulo">' + LOGO + 'Etiqueta Amarela</span></div></header>' +
+    '<main><span class="cadeado"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>' +
+    '<div><h1>Acesso ainda não liberado</h1><p class="texto-suave" style="margin-top:8px">Você entrou com esta conta, mas ela não está na lista de curadores:</p></div>' +
+    '<div class="email-caixa">' + esc(email) + '</div>' +
+    '<p class="texto-suave">Peça a um administrador para liberar este e-mail. Depois é só entrar de novo.</p></main>' +
+    '<div class="rodape-fixo"><button class="btn btn-cheio" data-act="outra-conta">Entrar com outra conta</button></div>', 'sem-acesso');
+}
+async function entrar() {
+  try {
+    if (EMULADOR && params.get('como')) {
+      const email = params.get('como');
+      await signInWithCredential(auth, GoogleAuthProvider.credential(JSON.stringify({ sub: 'teste-' + email, email: email, email_verified: true })));
+      return;
+    }
+    const p = new GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
+    await signInWithPopup(auth, p);
+  } catch (e) {
+    if (e && (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request')) return;
+    console.error(e); toast('Não deu para entrar. Tente de novo.');
+  }
+}
+
+onAuthStateChanged(auth, async (u) => {
+  desligar.forEach((f) => f()); desligar = [];
+  estado.usuario = u; estado.papel = ''; estado.ofertas = []; estado.mensagens = []; estado.grupos = [];
+  estado.carregou = { ofertas: false, mensagens: false, grupos: false };
+  if (!u) { if (EMULADOR && params.get('como') && !entrar._feito) { entrar._feito = true; return entrar(); } return telaEntrar(); }
+  if (!u.emailVerified) return telaSemAcesso(u.email || '');
+  try {
+    const a = await getDoc(doc(db, 'aprovados', u.email));
+    if (!a.exists()) return telaSemAcesso(u.email);
+    estado.papel = a.data().papel || '';
+  } catch (e) { return telaSemAcesso(u.email); }
+  $('porta').hidden = true; $('porta').innerHTML = '';
+  $('app').hidden = false; $('nav').hidden = false;
+  ouvir(); render();
+});
+
+// ---------- cabeçalho e conta ----------
+function cabecalho(titulo, direita, extra) {
+  return '<div class="topo-linha"><h1 class="titulo"><button data-act="conta" aria-haspopup="true" aria-label="' + esc(titulo) + ' (abre o menu da conta)">' + LOGO + esc(titulo) + '</button></h1>' + (direita || '') +
+    '<a class="ajuda-btn" href="manual.html" aria-label="Manual do usuário" title="Manual do usuário">?</a></div>' + (extra || '');
+}
+function menuConta() {
+  const u = estado.usuario;
+  $('folha').innerHTML = '<div class="veu no-topo" id="veu"><div class="menu-conta" role="dialog" aria-modal="true" aria-label="Conta">' +
+    '<div class="quem"><span class="avatar" aria-hidden="true">' + esc((u.email || '?').slice(0, 1).toUpperCase()) + '</span><div><div class="ajuda">Conectado como</div>' +
+    '<div class="email">' + esc(u.email) + '</div><div class="ajuda">' + esc(PAPEL[estado.papel] || estado.papel) + '</div></div></div>' +
+    '<button class="btn-sair" data-f="sair"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>Sair</button></div></div>';
+  estado.folhaClique = (b) => { if (b.getAttribute('data-f') === 'sair') { fecharFolha(); signOut(auth); } };
+  $('folha').querySelector('.btn-sair').focus();
+}
+
+// ---------- Aprovar ----------
+function telaAprovar() {
+  const p = pendentes(), ag = agendadas(), rc = recusadas();
+  const sub = '<div class="sub">' + [['pendente', 'Para aprovar (' + p.length + ')'], ['agendadas', 'Agendadas (' + ag.length + ')'], ['recusadas', 'Recusadas (' + rc.length + ')']].map((s) =>
+    '<button data-filtro="' + s[0] + '" class="' + (estado.filtroAprovar === s[0] ? 'on' : '') + '" aria-pressed="' + (estado.filtroAprovar === s[0]) + '">' + esc(s[1]) + '</button>').join('') + '</div>';
+
+  if (!estado.carregou.ofertas) { $('topo').innerHTML = cabecalho('Aprovar', '', sub); $('main').innerHTML = '<div class="vazio">Carregando ofertas…</div>'; return; }
+
+  if (estado.filtroAprovar === 'agendadas') {
+    $('topo').innerHTML = cabecalho('Aprovar', '', sub);
+    $('main').innerHTML = '<div class="conteudo">' + (ag.length ? ag.map((m) => {
+      const g = grupo(m.grupoId);
+      return '<div class="item">' + miniatura(m.imagem) + '<div class="txt"><div class="t1">' + esc(m.titulo || 'Oferta') + '</div><div class="t2">' + esc(g ? g.nome : 'Grupo removido') + ' · sai ' + esc(quando(m.agendadaPara)) + '</div></div>' +
+        '<button class="btn-peq" data-act="desagendar" data-id="' + esc(m.ofertaId) + '">Voltar para aprovar</button></div>';
+    }).join('') : '<div class="vazio"><b>Nada agendado.</b>As ofertas aprovadas ficam aqui até serem publicadas.</div>') + '</div>';
+    return;
+  }
+  if (estado.filtroAprovar === 'recusadas') {
+    $('topo').innerHTML = cabecalho('Aprovar', '', sub);
+    $('main').innerHTML = '<div class="conteudo">' + (rc.length ? rc.map((o) =>
+      '<div class="item">' + miniatura(o.imagem) + '<div class="txt"><div class="t1">' + esc(o.titulo) + '</div><div class="t2">Recusada ' + esc(quando(o.decididaEm)) + '</div></div>' +
+      '<button class="btn-peq" data-act="reabrir" data-id="' + esc(o.id) + '">Voltar para aprovar</button></div>').join('')
+      : '<div class="vazio"><b>Nenhuma oferta recusada.</b></div>') + '</div>';
+    return;
+  }
+  if (!p.length) {
+    $('topo').innerHTML = cabecalho('Aprovar', '', sub);
+    $('main').innerHTML = '<div class="vazio"><b>Tudo aprovado.</b>Quando o bot trouxer oferta nova, ela aparece aqui.</div>';
+    return;
+  }
+  if (estado.indice >= p.length || estado.indice < 0) estado.indice = 0;
+  const o = p[estado.indice];
+  const barras = '<div class="progresso-linha"><div class="progresso" aria-hidden="true">' + p.map((_, i) => '<span class="' + (i <= estado.indice ? 'on' : '') + '"></span>').join('') +
+    '</div><span class="contador">' + (estado.indice + 1) + ' de ' + p.length + '</span></div>';
+  $('topo').innerHTML = cabecalho('Aprovar', '', sub + barras);
+
+  const gs = gruposDa(o), g0 = gs[0];
+  const destino = '<div class="destino"><span class="avatar" aria-hidden="true">' + esc(iniciais(g0 ? g0.nome : '')) + '</span><div class="info">' +
+    '<div class="nome">' + (g0 ? esc(g0.nome) : 'Sem grupo pronto') + (gs.length > 1 ? ' + ' + (gs.length - 1) + (gs.length > 2 ? ' grupos' : ' grupo') : '') + '</div>' +
+    '<div class="det">Categoria ' + esc(nomeCategoria(o.categoria)) + (o.nota != null ? ' · nota ' + esc(o.nota) : '') + ' · chegou ' + esc(quando(o.coletadaEm)) + '</div></div>' +
+    '<button class="link-btn" data-act="trocar">Trocar</button></div>';
+
+  const img = safeUrl(o.imagem);
+  const conversa = estado.editando
+    ? '<div class="editor"><label class="rotulo" for="txt-msg">Mensagem</label><textarea id="txt-msg">' + esc(o.mensagem) + '</textarea>' +
+      '<p class="ajuda">Use *negrito*, _itálico_ e ~riscado~ como no WhatsApp.</p><div class="linha-btns"><button class="btn btn-neutro" data-act="cancelar-edicao">Cancelar</button><button class="btn btn-cheio" style="flex:1.6 1 0;width:auto" data-act="salvar-edicao">Salvar mensagem</button></div></div>'
+    : '<div class="bolha">' + (img ? '<img alt="" src="' + esc(img) + '">' : '') + '<div class="legenda">' + whatsapp(o.mensagem || '') + '</div><div class="hora">' + esc(hhmm(new Date())) + '</div></div>' +
+      '<button class="pilula" data-act="editar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Editar mensagem</button>';
+
+  $('main').innerHTML = destino + '<div class="conversa">' + conversa + '</div>' +
+    (estado.editando ? '' : '<div class="rodape-acoes"><button class="btn btn-nao" data-act="nao">Não</button><button class="btn btn-sim" data-act="sim">Sim, publicar</button></div>');
+}
+
+async function aprovar(o, quandoData, rotulo) {
+  const gs = gruposDa(o), u = estado.usuario;
+  const b = writeBatch(db);
+  b.update(doc(db, 'ofertas', o.id), { status: 'sim', decididaEm: serverTimestamp(), decididaPor: u.email });
+  gs.forEach((g) => b.set(doc(collection(db, 'mensagens')), {
+    ofertaId: o.id, grupoId: g.id, titulo: o.titulo || '', texto: o.mensagem || '', imagem: o.imagem || '', link: o.link || '',
+    status: 'agendada', agendadaPara: Timestamp.fromDate(quandoData), criadaPor: u.email, criadaEm: serverTimestamp()
+  }));
+  fecharFolha();
+  try { await b.commit(); delete estado.escolha[o.id]; toast(rotulo); } catch (e) { falhou(e); }
+}
+
+function folhaAgendar(o) {
+  const f = { dia: 'hoje', hora: '20:00', outraHora: '' };
+  const gs = gruposDa(o);
+  function escolhido() {
+    const hora = f.hora === 'outro' ? f.outraHora : f.hora;
+    if (!/^\d{2}:\d{2}$/.test(hora || '')) return null;
+    const d = new Date(); if (f.dia === 'amanha') d.setDate(d.getDate() + 1);
+    d.setHours(+hora.slice(0, 2), +hora.slice(3), 0, 0);
+    return d;
+  }
+  function avisos(q) {
+    const a = []; if (!q) return a;
+    if (q.getTime() < Date.now()) a.push({ bloqueia: true, t: 'Esse horário já passou. Escolha um mais tarde.' });
+    gs.forEach((g) => {
+      if (estado.mensagens.some((m) => m.grupoId === g.id && Math.abs(ms(m.agendadaPara) - q.getTime()) < 30 * 60000)) a.push({ t: g.nome + ': já tem oferta perto desse horário.' });
+    });
+    return a;
+  }
+  function desenhar() {
+    const q = escolhido(), av = avisos(q), bloqueia = !q || av.some((x) => x.bloqueia);
+    abrirFolha('<span class="alca"></span>' +
+      '<div class="resumo">' + miniatura(o.imagem) + '<div style="min-width:0"><h2 id="folha-titulo">Quando publicar no grupo?</h2><p class="ajuda">' + esc(gs.map((g) => g.nome).join(', ')) + '</p></div></div>' +
+      '<button class="btn btn-agora" data-f="agora"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg>Enviar agora</button>' +
+      '<div class="divisor">ou agendar</div>' +
+      '<div class="campo"><span class="rotulo">Dia</span><div class="grade2">' +
+        [['hoje', 'Hoje'], ['amanha', 'Amanhã']].map((d) => '<button class="opc' + (f.dia === d[0] ? ' on' : '') + '" aria-pressed="' + (f.dia === d[0]) + '" data-dia="' + d[0] + '">' + d[1] + '</button>').join('') +
+      '</div><p class="ajuda">O link de afiliado vence rápido: dá para agendar só para hoje ou amanhã.</p></div>' +
+      '<div class="campo"><span class="rotulo">Horário</span><div class="grade4">' +
+        ['12:00', '18:00', '20:00', 'outro'].map((h) => '<button class="opc' + (f.hora === h ? ' on' : '') + '" aria-pressed="' + (f.hora === h) + '" data-hora="' + h + '">' + (h === 'outro' ? 'Outro' : h) + '</button>').join('') +
+      '</div>' + (f.hora === 'outro' ? '<input type="time" id="f-hora" aria-label="Escolha o horário" value="' + esc(f.outraHora) + '" step="300">' : '') + '</div>' +
+      (av.length ? '<div class="avisos">' + av.map((x) => '<p>' + esc(x.t) + '</p>').join('') + '</div>' : '') +
+      '<div class="linha-btns"><button class="btn btn-neutro" data-f="cancelar">Cancelar</button>' +
+      '<button class="btn btn-agendar" data-f="confirmar"' + (bloqueia ? ' disabled' : '') + '>' + (q ? 'Agendar para ' + esc(quando(q)) : 'Escolha o horário') + '</button></div>');
+    const fh = $('f-hora');
+    if (fh) fh.addEventListener('change', () => { f.outraHora = fh.value; desenhar(); });
+  }
+  estado.folhaClique = (b) => {
+    if (b.hasAttribute('data-dia')) { f.dia = b.getAttribute('data-dia'); desenhar(); }
+    else if (b.hasAttribute('data-hora')) { f.hora = b.getAttribute('data-hora'); desenhar(); }
+    else if (b.getAttribute('data-f') === 'agora') aprovar(o, new Date(), 'Aprovada: sai agora no grupo');
+    else if (b.getAttribute('data-f') === 'confirmar') { const q = escolhido(); aprovar(o, q, 'Agendada para ' + quando(q)); }
+    else if (b.getAttribute('data-f') === 'cancelar') fecharFolha();
   };
+  desenhar();
+}
 
-  // ---------- utilidades ----------
-  function ler(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }
-  function gravar(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function safeUrl(u) { return /^https:\/\//.test(u || '') ? u : ''; }
-  function pad(n) { return (n < 10 ? '0' : '') + n; }
-  function fmtLocal(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
-  function agora() { return fmtLocal(new Date()); }
-  function hoje(desloc) { var d = new Date(); d.setDate(d.getDate() + (desloc || 0)); return fmtLocal(d).slice(0, 10); }
-  function parse(s) { var m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/.exec(s || ''); return m ? new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5]) : null; }
-  function quando(s) {
-    var m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(s || ''); if (!m) return s || '';
-    var dia = m[1] + '-' + m[2] + '-' + m[3];
-    var rot = dia === hoje() ? 'hoje' : dia === hoje(1) ? 'amanhã' : dia === hoje(-1) ? 'ontem' : m[3] + '/' + m[2];
-    return rot + ', ' + m[4];
-  }
-  function num(v) { if (v === '' || v == null) return NaN; return Number(String(v).replace(',', '.')); }
-  function brl(v) { var n = num(v); return isNaN(n) ? '' : n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
-  function milhar(n) { return Number(n).toLocaleString('pt-BR'); }
-  function toast(t) { var el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(function () { el.classList.remove('show'); }, 2800); }
-  function iniciais(nome) { return ((nome || '').replace(/^Etiqueta Amarela\s*/i, '').slice(0, 1) || 'E').toUpperCase(); }
-  function desdeDias(dias) { return dias ? fmtLocal(new Date(Date.now() - dias * 864e5)) : ''; }
-
-  function grupo(id) { return D.grupos.filter(function (g) { return g.id === id; })[0]; }
-  function categoria(id) { return D.categorias.filter(function (c) { return c.id === id; })[0]; }
-  function grupoDaCategoria(cid) { return D.grupos.filter(function (g) { return cid && g.categoria_id === cid; })[0]; }
-  function oferta(id) { return D.ofertas.filter(function (o) { return o.id === id; })[0]; }
-  function pendentes() { return D.ofertas.filter(function (o) { return o.status === 'pendente'; }).sort(function (a, b) { return a.criado_em < b.criado_em ? -1 : 1; }); }
-  function agendadas() { return D.publicacoes.filter(function (p) { return !p.publicado_em; }).sort(function (a, b) { return a.agendado_para < b.agendado_para ? -1 : 1; }); }
-  function recusadas() { return D.ofertas.filter(function (o) { return o.status === 'nao'; }).sort(function (a, b) { return a.decidido_em < b.decidido_em ? 1 : -1; }); }
-
-  function whatsapp(texto) {
-    var h = esc(texto);
-    h = h.replace(/```([\s\S]+?)```/g, '<code>$1</code>');
-    h = h.replace(/(^|[\s(])\*(?!\s)([^*\n]+?)\*(?=$|[\s.,!?:;)])/gm, '$1<b>$2</b>');
-    h = h.replace(/(^|[\s(])_(?!\s)([^_\n]+?)_(?=$|[\s.,!?:;)])/gm, '$1<i>$2</i>');
-    h = h.replace(/(^|[\s(])~(?!\s)([^~\n]+?)~(?=$|[\s.,!?:;)])/gm, '$1<s>$2</s>');
-    h = h.replace(/https:\/\/[^\s<]+/g, function (u) { return '<a href="' + u + '" target="_blank" rel="noopener">' + u + '</a>'; });
-    return h;
-  }
-  function miniatura(o, pequena) {
-    var img = safeUrl(o && o.imagem), cls = 'mini' + (pequena ? ' p' : '');
-    return img ? '<img class="' + cls + '" alt="" loading="lazy" src="' + esc(img) + '">'
-      : '<span class="' + cls + '" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 4h9a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-9l-6-8z"/></svg></span>';
-  }
-
-  function cabecalho(titulo, direita, extra) {
-    return '<div class="topo-linha"><h1 class="titulo"><svg width="28" height="28" viewBox="0 0 34 34" aria-hidden="true"><g transform="rotate(-12 17 17)"><path d="M10 7h17a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H10l-6-10z" fill="#15233B"/><circle cx="10.5" cy="17" r="2.3" fill="#FFD21F"/></g></svg>' +
-      esc(titulo) + '</h1>' + (API ? '' : '<span class="selo-demo" title="Modo demonstração: ofertas e números de exemplo. Nada é salvo.">Demo</span>') + (direita || '') +
-      '<a class="ajuda-btn" href="manual.html" aria-label="Manual do usuário" title="Manual do usuário">?</a></div>' + (extra || '');
-  }
-
-  // ---------- Aprovar ----------
-  var ORIGEM = { bot: 'escolhida pelo bot', grupo: 'enviada no grupo interno', painel: 'colada no painel' };
-  function telaAprovar() {
-    var p = pendentes(), ag = agendadas(), rc = recusadas();
-    var sub = '<div class="sub">' + [['pendente', 'Para aprovar (' + p.length + ')'], ['agendadas', 'Agendadas (' + ag.length + ')'], ['recusadas', 'Recusadas (' + rc.length + ')']].map(function (s) {
-      return '<button data-filtro="' + s[0] + '" class="' + (estado.filtroAprovar === s[0] ? 'on' : '') + '" aria-pressed="' + (estado.filtroAprovar === s[0]) + '">' + esc(s[1]) + '</button>';
-    }).join('') + '</div>';
-    var colar = '<button class="btn-colar" data-act="colar">+ Colar link</button>';
-
-    if (estado.filtroAprovar === 'agendadas') {
-      $('topo').innerHTML = cabecalho('Aprovar', colar, sub);
-      $('main').innerHTML = '<div class="conteudo">' + (ag.length ? ag.map(function (pub) {
-        var o = oferta(pub.oferta_id), g = grupo(pub.grupo_id);
-        return '<div class="item">' + miniatura(o) + '<div class="txt"><div class="t1">' + esc(o.produto) + '</div><div class="t2">' + esc(g ? g.nome : '') + ' · sai ' + esc(quando(pub.agendado_para)) + '</div></div>' +
-          '<button class="btn-peq" data-act="desagendar" data-id="' + esc(o.id) + '">Voltar para aprovar</button></div>';
-      }).join('') : '<div class="vazio"><b>Nada agendado.</b>As ofertas aprovadas ficam aqui até serem publicadas.</div>') + '</div>';
-      return;
+function folhaTrocar(o) {
+  const marcados = {}; gruposDa(o).forEach((g) => { marcados[g.id] = true; });
+  const ps = prontos();
+  abrirFolha('<span class="alca"></span><h2 id="folha-titulo">Em quais grupos publicar?</h2>' +
+    (ps.length ? '<div class="caixa">' + ps.map((g) =>
+      '<label class="check"><input type="checkbox" value="' + esc(g.id) + '"' + (marcados[g.id] ? ' checked' : '') + '><span><span class="t1">' + esc(g.nome) + '</span><br><span class="t2">Categoria ' + esc(nomeCategoria(g.categoria)) + '</span></span></label>').join('') + '</div>'
+      : '<p class="ajuda">Ainda não há grupo pronto. Crie um em Grupos; ele fica pronto quando o bot terminar de criar no WhatsApp.</p>') +
+    '<p class="ajuda erro" id="f-erro" hidden>Marque pelo menos um grupo.</p>' +
+    '<div class="linha-btns"><button class="btn btn-neutro" data-f="cancelar">Cancelar</button>' + (ps.length ? '<button class="btn btn-cheio" style="flex:1.6 1 0;width:auto" data-f="salvar">Salvar grupos</button>' : '') + '</div>');
+  estado.folhaClique = (b) => {
+    if (b.getAttribute('data-f') === 'cancelar') fecharFolha();
+    if (b.getAttribute('data-f') === 'salvar') {
+      const sel = Array.prototype.map.call($('folha').querySelectorAll('input:checked'), (i) => i.value);
+      if (!sel.length) { $('f-erro').hidden = false; return; }
+      estado.escolha[o.id] = sel; fecharFolha(); toast('Grupos atualizados'); render();
     }
-    if (estado.filtroAprovar === 'recusadas') {
-      $('topo').innerHTML = cabecalho('Aprovar', colar, sub);
-      $('main').innerHTML = '<div class="conteudo">' + (rc.length ? rc.map(function (o) {
-        return '<div class="item">' + miniatura(o) + '<div class="txt"><div class="t1">' + esc(o.produto) + '</div><div class="t2">Recusada ' + esc(quando(o.decidido_em)) + '</div></div>' +
-          '<button class="btn-peq" data-act="reabrir" data-id="' + esc(o.id) + '">Voltar para aprovar</button></div>';
-      }).join('') : '<div class="vazio"><b>Nenhuma oferta recusada.</b></div>') + '</div>';
-      return;
+  };
+}
+
+function abrirFolha(html) {
+  const jaAberta = !!$('veu');
+  $('folha').innerHTML = '<div class="veu" id="veu"><section class="folha" role="dialog" aria-modal="true" aria-labelledby="folha-titulo">' + html + '</section></div>';
+  if (!jaAberta) { const h = $('folha').querySelector('h2'); if (h) { h.tabIndex = -1; h.focus(); } }
+}
+function fecharFolha() { $('folha').innerHTML = ''; estado.folhaClique = null; }
+
+// ---------- Grupos ----------
+const ESTADO_GRUPO = { pronto: ['pronto', 'Pronto'], criar: ['criar', 'Criando…'], erro: ['erro', 'Erro'] };
+function cartaoGrupo(g) {
+  const st = ESTADO_GRUPO[g.status] || ESTADO_GRUPO.criar;
+  let corpo = '';
+  if (g.status === 'pronto') corpo = g.convite ? '<div class="convite"><span>' + esc(String(g.convite).replace(/^https:\/\//, '')) + '</span><button data-act="convite" data-id="' + esc(g.id) + '">Copiar convite</button></div>'
+    : '<p class="ajuda">Grupo pronto, mas ainda sem link de convite.</p>';
+  else if (g.status === 'erro') corpo = '<p class="ajuda">' + esc(g.erro || 'O WhatsApp recusou a criação do grupo.') + '</p><button class="btn-tentar" data-act="tentar" data-id="' + esc(g.id) + '">Tentar de novo</button>';
+  else corpo = '<p class="ajuda">O bot está criando o grupo no WhatsApp. O convite aparece aqui em instantes.</p>';
+  return '<article class="cat"><div class="cat-topo"><span class="avatar" aria-hidden="true">' + esc(iniciais(g.nome)) + '</span><div class="txt"><div class="cat-nome">' + esc(g.nome) + '</div>' +
+    '<div class="cat-grupo">Categoria ' + esc(nomeCategoria(g.categoria)) + '</div></div><span class="selo ' + st[0] + '">' + st[1] + '</span></div>' + corpo + '</article>';
+}
+function telaGrupos() {
+  $('topo').innerHTML = cabecalho('Categorias e grupos');
+  if (!estado.carregou.grupos) { $('main').innerHTML = '<div class="vazio">Carregando grupos…</div>'; return; }
+  const n = estado.grupos.length;
+  $('main').innerHTML = '<div class="conteudo"><p class="ajuda" style="font-size:14px">' + (n ? n + (n > 1 ? ' grupos' : ' grupo') + ' · o grupo no WhatsApp é criado pelo bot' : 'Nenhum grupo ainda. O bot cria o grupo no WhatsApp quando você cadastrar aqui.') + '</p>' +
+    estado.grupos.map(cartaoGrupo).join('') +
+    '<button class="btn btn-tracejado" data-act="novo-grupo">+ Novo grupo</button></div>';
+}
+function folhaNovoGrupo() {
+  const f = { cat: '', nome: '', nomeEditado: false };
+  function desenhar(erro) {
+    abrirFolha('<span class="alca"></span><div><h2 id="folha-titulo">Novo grupo</h2><p class="ajuda" style="margin-top:6px">O bot cria o grupo no WhatsApp e devolve o link de convite. As ofertas da categoria vão para ele.</p></div>' +
+      '<div class="campo"><label for="g-nome">Nome do grupo</label><input type="text" id="g-nome" maxlength="100" autocomplete="off" value="' + esc(f.nome) + '" placeholder="Etiqueta Amarela …"></div>' +
+      '<div class="campo"><span class="rotulo">Categoria</span><div class="chips">' + CATEGORIAS.map((c) =>
+        '<button class="chip' + (f.cat === c.id ? ' on' : '') + '" aria-pressed="' + (f.cat === c.id) + '" data-cat="' + c.id + '">' + esc(c.nome) + '</button>').join('') + '</div></div>' +
+      (erro ? '<p class="ajuda erro">' + esc(erro) + '</p>' : '') +
+      '<div class="linha-btns"><button class="btn btn-neutro" data-f="cancelar">Cancelar</button><button class="btn btn-cheio" style="flex:1.6 1 0;width:auto" data-f="criar">Criar grupo</button></div>');
+    $('g-nome').addEventListener('input', (e) => { f.nome = e.target.value; f.nomeEditado = true; });
+  }
+  estado.folhaClique = async (b) => {
+    if (b.hasAttribute('data-cat')) {
+      f.cat = b.getAttribute('data-cat');
+      if (!f.nomeEditado) f.nome = 'Etiqueta Amarela ' + nomeCategoria(f.cat);
+      return desenhar();
     }
-    if (!p.length) {
-      $('topo').innerHTML = cabecalho('Aprovar', colar, sub);
-      $('main').innerHTML = '<div class="vazio"><b>Tudo aprovado.</b>Quando chegar oferta nova, ela aparece aqui.<button class="btn btn-cheio" style="max-width:280px" data-act="colar">Colar link de uma oferta</button></div>';
-      return;
-    }
-    if (estado.indice >= p.length || estado.indice < 0) estado.indice = 0;
-    var o = p[estado.indice];
-    var barras = '<div class="progresso-linha"><div class="progresso" aria-hidden="true">' + p.map(function (_, i) { return '<span class="' + (i <= estado.indice ? 'on' : '') + '"></span>'; }).join('') + '</div><span class="contador">' + (estado.indice + 1) + ' de ' + p.length + '</span></div>';
-    $('topo').innerHTML = cabecalho('Aprovar', colar, sub + barras);
+    if (b.getAttribute('data-f') === 'cancelar') return fecharFolha();
+    if (b.getAttribute('data-f') !== 'criar') return;
+    const nome = f.nome.trim();
+    const existe = estado.grupos.find((g) => g.categoria === f.cat && g.status !== 'erro');
+    const erro = !f.cat ? 'Escolha a categoria.' : !nome || nome === 'Etiqueta Amarela' ? 'Informe o nome do grupo.' :
+      existe ? 'A categoria ' + nomeCategoria(f.cat) + ' já tem o grupo ' + existe.nome + '.' : '';
+    if (erro) return desenhar(erro);
+    b.disabled = true;
+    try {
+      await addDoc(collection(db, 'grupos'), { nome: nome, categoria: f.cat, status: 'criar', criadoPor: estado.usuario.email, criadoEm: serverTimestamp() });
+      fecharFolha(); toast('Pedido enviado: o bot vai criar o grupo no WhatsApp.');
+    } catch (e) { b.disabled = false; falhou(e); }
+  };
+  desenhar();
+}
 
-    var gs = (o.grupos || []).map(grupo).filter(Boolean), g0 = gs[0], cat = categoria(o.categoria_id);
-    var destino = '<div class="destino"><span class="avatar" aria-hidden="true">' + esc(iniciais(g0 ? g0.nome : '')) + '</span><div class="info">' +
-      '<div class="nome">' + (g0 ? esc(g0.nome) : 'Sem grupo') + (gs.length > 1 ? ' + ' + (gs.length - 1) + (gs.length > 2 ? ' grupos' : ' grupo') : '') + '</div>' +
-      '<div class="det">' + (cat ? 'Categoria ' + esc(cat.nome) : 'Sem categoria') + (ORIGEM[o.origem] ? ', ' + ORIGEM[o.origem] : '') + ' · chegou ' + esc(quando(o.criado_em)) + '</div></div>' +
-      '<button class="link-btn" data-act="trocar">Trocar</button></div>';
+// ---------- Desempenho ----------
+function telaDesempenho() {
+  $('topo').innerHTML = cabecalho('Desempenho');
+  $('main').innerHTML = '<div class="vazio"><b>Ainda sem números.</b>Membros, ofertas publicadas e cliques aparecem aqui quando o bot estiver publicando nos grupos.</div>';
+}
 
-    var img = safeUrl(o.imagem);
-    var conversa = estado.editando
-      ? '<div class="editor"><label class="rotulo" for="txt-msg">Mensagem</label><textarea id="txt-msg">' + esc(o.mensagem) + '</textarea>' +
-        '<p class="ajuda">Use *negrito*, _itálico_ e ~riscado~ como no WhatsApp.</p><div class="linha-btns"><button class="btn btn-neutro" data-act="cancelar-edicao">Cancelar</button><button class="btn btn-cheio" style="flex:1.6 1 0" data-act="salvar-edicao">Salvar mensagem</button></div></div>'
-      : '<div class="bolha">' + (img ? '<img alt="" src="' + esc(img) + '">' : '') + '<div class="legenda">' + whatsapp(o.mensagem) + '</div><div class="hora">' + esc(agora().slice(11)) + '</div></div>' +
-        '<button class="pilula" data-act="editar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Editar mensagem</button>';
+// ---------- navegação ----------
+function irPara(aba) { estado.aba = aba; estado.editando = false; gravar('ea_aba', aba); fecharFolha(); render(); window.scrollTo(0, 0); }
 
-    $('main').innerHTML = destino + '<div class="conversa">' + conversa + '</div>' +
-      (estado.editando ? '' : '<div class="rodape-acoes"><button class="btn btn-nao" data-act="nao">Não</button><button class="btn btn-sim" data-act="sim">Sim, publicar</button></div>');
-  }
-
-  function aprovar(o, quandoStr, rotulo) {
-    o.status = 'sim'; o.decidido_em = agora();
-    (o.grupos || []).forEach(function (gid, i) {
-      D.publicacoes.push({ id: 'pub-' + Date.now() + '-' + i, oferta_id: o.id, grupo_id: gid, agendado_para: quandoStr, publicado_em: '' });
-    });
-    fecharFolha(); toast(rotulo); render();
-  }
-
-  function folhaAgendar(o) {
-    var f = { dia: 'hoje', hora: '20:00', outroDia: hoje(2), outraHora: '' };
-    function escolhido() {
-      var dia = f.dia === 'hoje' ? hoje() : f.dia === 'amanha' ? hoje(1) : f.outroDia;
-      var hora = f.hora === 'outro' ? f.outraHora : f.hora;
-      return dia && hora ? dia + ' ' + hora : '';
-    }
-    function avisos(q) {
-      var a = [];
-      if (!q) return a;
-      if (q < agora()) a.push({ bloqueia: true, t: 'Esse horário já passou. Escolha um mais tarde.' });
-      var t = parse(q).getTime();
-      (o.grupos || []).forEach(function (gid) {
-        var g = grupo(gid); if (!g) return;
-        var doDia = D.publicacoes.filter(function (p) { return p.grupo_id === gid && (p.publicado_em || p.agendado_para).slice(0, 10) === q.slice(0, 10); });
-        if (doDia.some(function (p) { return Math.abs(parse(p.publicado_em || p.agendado_para).getTime() - t) < 30 * 60000; })) a.push({ t: g.nome + ': já tem oferta perto desse horário.' });
-        if (doDia.length >= g.limite_dia) a.push({ t: g.nome + ': esse dia já tem ' + doDia.length + ' ofertas (limite ' + g.limite_dia + ').' });
-      });
-      return a;
-    }
-    function desenhar() {
-      var q = escolhido(), av = avisos(q), bloqueia = !q || av.some(function (x) { return x.bloqueia; });
-      var rotDia = f.dia === 'hoje' ? 'hoje' : f.dia === 'amanha' ? 'amanhã' : (q ? quando(q).split(',')[0] : '');
-      var nomes = (o.grupos || []).map(grupo).filter(Boolean).map(function (g) { return g.nome; });
-      abrirFolha('<span class="alca"></span>' +
-        '<div class="resumo">' + miniatura(o) + '<div style="min-width:0"><h2 id="folha-titulo">Quando publicar no grupo?</h2><p class="ajuda">' + esc(nomes.join(', ')) + '</p></div></div>' +
-        '<button class="btn btn-agora" data-f="agora"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg>Enviar agora</button>' +
-        '<div class="divisor">ou agendar</div>' +
-        '<div class="campo"><span class="rotulo">Dia</span><div class="grade3">' +
-          [['hoje', 'Hoje'], ['amanha', 'Amanhã'], ['outro', 'Outro dia']].map(function (d) { return '<button class="opc' + (f.dia === d[0] ? ' on' : '') + '" aria-pressed="' + (f.dia === d[0]) + '" data-dia="' + d[0] + '">' + d[1] + '</button>'; }).join('') +
-        '</div>' + (f.dia === 'outro' ? '<input type="date" id="f-dia" aria-label="Escolha o dia" value="' + esc(f.outroDia) + '" min="' + hoje() + '">' : '') + '</div>' +
-        '<div class="campo"><span class="rotulo">Horário</span><div class="grade4">' +
-          ['12:00', '18:00', '20:00', 'outro'].map(function (h) { return '<button class="opc' + (f.hora === h ? ' on' : '') + '" aria-pressed="' + (f.hora === h) + '" data-hora="' + h + '">' + (h === 'outro' ? 'Outro' : h) + '</button>'; }).join('') +
-        '</div>' + (f.hora === 'outro' ? '<input type="time" id="f-hora" aria-label="Escolha o horário" value="' + esc(f.outraHora) + '" step="300">' : '') + '</div>' +
-        (av.length ? '<div class="avisos">' + av.map(function (x) { return '<p>' + esc(x.t) + '</p>'; }).join('') + '</div>' : '') +
-        '<div class="linha-btns"><button class="btn btn-neutro" data-f="cancelar">Cancelar</button>' +
-        '<button class="btn btn-agendar" data-f="confirmar"' + (bloqueia ? ' disabled' : '') + '>' + (q ? 'Agendar para ' + esc(rotDia) + ', ' + esc(q.slice(11)) : 'Escolha o horário') + '</button></div>');
-      var fd = $('f-dia'), fh = $('f-hora');
-      if (fd) fd.addEventListener('change', function () { f.outroDia = fd.value; desenhar(); });
-      if (fh) fh.addEventListener('change', function () { f.outraHora = fh.value; desenhar(); });
-    }
-    estado.folhaClique = function (b) {
-      if (b.hasAttribute('data-dia')) { f.dia = b.getAttribute('data-dia'); desenhar(); }
-      else if (b.hasAttribute('data-hora')) { f.hora = b.getAttribute('data-hora'); desenhar(); }
-      else if (b.getAttribute('data-f') === 'agora') aprovar(o, agora(), 'Aprovada: sai agora no grupo');
-      else if (b.getAttribute('data-f') === 'confirmar') { var q = escolhido(); aprovar(o, q, 'Agendada para ' + quando(q)); }
-      else if (b.getAttribute('data-f') === 'cancelar') fecharFolha();
-    };
-    desenhar();
-  }
-
-  function folhaTrocar(o) {
-    var marcados = {}; (o.grupos || []).forEach(function (g) { marcados[g] = true; });
-    abrirFolha('<span class="alca"></span><h2 id="folha-titulo">Em quais grupos publicar?</h2>' +
-      '<div class="caixa">' + D.grupos.map(function (g) {
-        var c = categoria(g.categoria_id);
-        return '<label class="check"><input type="checkbox" value="' + esc(g.id) + '"' + (marcados[g.id] ? ' checked' : '') + '><span><span class="t1">' + esc(g.nome) + '</span><br><span class="t2">' + (c ? 'Categoria ' + esc(c.nome) : 'Sem categoria') + ' · ' + milhar(g.membros) + ' membros</span></span></label>';
-      }).join('') + '</div><p class="ajuda erro" id="f-erro" hidden>Marque pelo menos um grupo.</p>' +
-      '<div class="linha-btns"><button class="btn btn-neutro" data-f="cancelar">Cancelar</button><button class="btn btn-cheio" style="flex:1.6 1 0" data-f="salvar">Salvar grupos</button></div>');
-    estado.folhaClique = function (b) {
-      if (b.getAttribute('data-f') === 'cancelar') fecharFolha();
-      if (b.getAttribute('data-f') === 'salvar') {
-        var sel = Array.prototype.map.call($('folha').querySelectorAll('input:checked'), function (i) { return i.value; });
-        if (!sel.length) { $('f-erro').hidden = false; return; }
-        o.grupos = sel; fecharFolha(); toast('Grupos atualizados'); render();
-      }
-    };
-  }
-
-  function abrirFolha(html) {
-    var jaAberta = !!$('veu');
-    $('folha').innerHTML = '<div class="veu" id="veu"><section class="folha" role="dialog" aria-modal="true" aria-labelledby="folha-titulo">' + html + '</section></div>';
-    if (!jaAberta) { var h = $('folha').querySelector('h2'); if (h) { h.tabIndex = -1; h.focus(); } }
-  }
-  function fecharFolha() { $('folha').innerHTML = ''; estado.folhaClique = null; }
-
-  // ---------- Colar link (entrada manual) ----------
-  function gerarMensagem(n) {
-    var l = ['🔥 *OFERTA DO DIA* 🔥', '', '*' + n.produto + '*'];
-    if (n.vendedor) { l.push(''); l.push('🏪 Vendido por *' + n.vendedor + '*' + (n.loja_oficial === 'sim' ? ' (Loja oficial ✅)' : '')); }
-    if (n.estrelas || n.vendas) l.push('⭐ ' + [n.estrelas, n.vendas ? n.vendas + ' vendidos' : ''].filter(Boolean).join(' · '));
-    l.push('');
-    l.push((n.preco_anterior ? '~' + brl(n.preco_anterior) + '~ ' : '') + '💰 *' + brl(n.preco_pix) + '*' + (n.desconto_pct ? ' (' + n.desconto_pct + '% OFF)' : ''));
-    if (n.frete) l.push('🚚 ' + n.frete);
-    l.push(''); l.push('🛒 Compre aqui: ' + n.link); l.push('');
-    l.push('_Preço e estoque podem mudar a qualquer momento. Confira no site antes de comprar._');
-    return l.join('\n');
-  }
-
-  var LINK_ML = /^https:\/\/(meli\.la|(www\.|produto\.)?mercadolivre\.com\.br)\/\S+$/i;
-
-  // Lê os dados do produto a partir do link. Com servidor: extrator do Mercado Livre.
-  // Na demonstração: catálogo fixo de links de exemplo (mock-dados.js).
-  function lerProduto(link) {
-    if (API) return fetch(API + '?action=ler&link=' + encodeURIComponent(link)).then(function (r) { return r.json(); }).then(function (d) { if (!d.ok) throw new Error(d.erro || 'falha'); return d.produto; });
-    return new Promise(function (ok, falha) {
-      setTimeout(function () { var p = D.catalogoDemo[link]; if (p) ok(JSON.parse(JSON.stringify(p))); else falha(new Error('nao_encontrado')); }, 900);
-    });
-  }
-
-  function verificar(link, p) {
-    var v = [];
-    var na_fila = D.ofertas.filter(function (o) { return o.link === link && o.status === 'pendente'; })[0];
-    var recente = D.publicacoes.filter(function (pub) { var o = oferta(pub.oferta_id); return o && o.link === link && (pub.publicado_em || pub.agendado_para) >= desdeDias(7); })[0];
-    var preco = num(p.preco_pix), antes = num(p.preco_anterior);
-    var g = grupoDaCategoria(p.categoria_id), cat = categoria(p.categoria_id);
-    v.push({ nivel: 'ok', t: 'Link do Mercado Livre' });
-    v.push({ nivel: p.produto ? 'ok' : 'erro', t: p.produto ? 'Produto encontrado' : 'Não deu pra ler o nome do produto' });
-    v.push({ nivel: preco > 0 ? 'ok' : 'erro', t: preco > 0 ? 'Preço lido: ' + brl(preco) : 'Não deu pra ler o preço' });
-    if (preco > 0) v.push(antes > preco ? { nivel: 'ok', t: 'Desconto real: ' + Math.round((1 - preco / antes) * 100) + '% (de ' + brl(antes) + ')' } : { nivel: 'aviso', t: 'Sem desconto: não há preço anterior maior que o atual' });
-    v.push(safeUrl(p.imagem) ? { nivel: 'ok', t: 'Imagem encontrada' } : { nivel: 'aviso', t: 'Sem imagem: a mensagem sai só com texto' });
-    if (na_fila) v.push({ nivel: 'erro', t: 'Essa oferta já está na fila de aprovação' });
-    else if (recente) v.push({ nivel: 'aviso', t: 'Já saiu ou está agendada em ' + (grupo(recente.grupo_id) || {}).nome + ' (' + quando(recente.publicado_em || recente.agendado_para) + ')' });
-    v.push(g ? { nivel: 'ok', t: 'Vai para ' + g.nome + (cat ? ' (categoria ' + cat.nome + ')' : '') } : { nivel: 'aviso', t: 'Categoria não reconhecida: escolha o grupo na aprovação' });
-    return v;
-  }
-
-  function folhaColarLink() {
-    var f = { link: '', estado: 'vazio', produto: null, erro: '' };
-    var exemplos = Object.keys(D.catalogoDemo || {});
-    var ICONE = { ok: '<span class="vf ok" aria-label="ok">✓</span>', aviso: '<span class="vf aviso" aria-label="atenção">!</span>', erro: '<span class="vf erro" aria-label="problema">✕</span>' };
-    function desenhar() {
-      var corpo = '';
-      if (f.estado === 'lendo') corpo = '<p class="ajuda lendo">Lendo o produto no Mercado Livre…</p>';
-      if (f.estado === 'erro') corpo = '<p class="ajuda erro">' + esc(f.erro) + '</p>';
-      var bloqueia = true;
-      if (f.estado === 'lido') {
-        var p = f.produto, v = verificar(f.link, p);
-        bloqueia = v.some(function (x) { return x.nivel === 'erro'; });
-        corpo = '<div class="item lido">' + miniatura(p) + '<div class="txt"><div class="t1">' + esc(p.produto || 'Produto sem nome') + '</div><div class="t2">' +
-          (p.preco_anterior ? '<s>' + brl(p.preco_anterior) + '</s> ' : '') + '<b>' + esc(brl(p.preco_pix)) + '</b>' + (p.vendedor ? ' · ' + esc(p.vendedor) + (p.loja_oficial === 'sim' ? ' (oficial)' : '') : '') + '</div></div></div>' +
-          '<ul class="verificacoes">' + v.map(function (x) { return '<li class="' + x.nivel + '">' + ICONE[x.nivel] + esc(x.t) + '</li>'; }).join('') + '</ul>';
-      }
-      abrirFolha('<span class="alca"></span><h2 id="folha-titulo">Adicionar oferta pelo link</h2>' +
-        '<div class="campo"><label for="l-link">Link do produto</label><div class="linha-btns"><input type="url" id="l-link" inputmode="url" placeholder="https://meli.la/..." autocomplete="off" value="' + esc(f.link) + '" style="flex:1 1 auto;min-width:0">' +
-          '<button class="btn btn-neutro" style="flex:none;min-height:48px" data-f="ler"' + (f.estado === 'lendo' ? ' disabled' : '') + '>Ler link</button></div>' +
-          '<p class="ajuda">Nome, preço, desconto, loja e imagem vêm do link. A mensagem é montada sozinha.</p></div>' +
-        (!API && exemplos.length && f.estado !== 'lido' ? '<div class="campo"><span class="ajuda">Demonstração: só estes links de exemplo funcionam.</span><div class="exemplos">' + exemplos.map(function (l) { return '<button class="exemplo" data-exemplo="' + esc(l) + '">' + esc(l.replace('https://', '')) + '</button>'; }).join('') + '</div></div>' : '') +
-        corpo +
-        '<div class="linha-btns"><button class="btn btn-neutro" data-f="cancelar">Cancelar</button><button class="btn btn-cheio" style="flex:1.6 1 0" data-f="mandar"' + (bloqueia ? ' disabled' : '') + '>Mandar para aprovação</button></div>');
-      var inp = $('l-link');
-      inp.addEventListener('input', function () { f.link = inp.value.trim(); if (f.estado !== 'vazio' && f.estado !== 'lendo') { f.estado = 'vazio'; desenhar(); $('l-link').focus(); } });
-      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); ler(); } });
-    }
-    function ler() {
-      f.link = ($('l-link').value || '').trim();
-      if (!LINK_ML.test(f.link)) { f.estado = 'erro'; f.erro = 'Cole um link do Mercado Livre (meli.la ou mercadolivre.com.br).'; return desenhar(); }
-      f.estado = 'lendo'; desenhar();
-      lerProduto(f.link).then(function (p) { f.produto = p; f.estado = 'lido'; desenhar(); },
-        function () { f.estado = 'erro'; f.erro = API ? 'Não deu pra ler esse produto. Confira se o link abre a página do produto.' : 'Esse link não está entre os exemplos da demonstração.'; desenhar(); });
-    }
-    function mandar() {
-      var p = f.produto, g = grupoDaCategoria(p.categoria_id);
-      var antes = num(p.preco_anterior), preco = num(p.preco_pix);
-      var o = { id: 'of-' + Date.now(), criado_em: agora(), status: 'pendente', decidido_em: '', origem: 'painel', categoria_id: p.categoria_id || '', grupos: g ? [g.id] : [],
-        produto: p.produto, vendedor: p.vendedor || '', loja_oficial: p.loja_oficial || 'nao', estrelas: p.estrelas || '', vendas: p.vendas || '',
-        preco_pix: p.preco_pix, preco_anterior: antes > preco ? p.preco_anterior : '', desconto_pct: antes > preco ? String(Math.round((1 - preco / antes) * 100)) : '',
-        frete: p.frete || '', link: f.link, imagem: safeUrl(p.imagem) };
-      o.mensagem = gerarMensagem(o);
-      D.ofertas.push(o);
-      estado.filtroAprovar = 'pendente'; estado.indice = pendentes().indexOf(o);
-      fecharFolha(); toast('Oferta na fila de aprovação'); render();
-    }
-    estado.folhaClique = function (b) {
-      if (b.hasAttribute('data-exemplo')) { $('l-link').value = b.getAttribute('data-exemplo'); return ler(); }
-      var a = b.getAttribute('data-f');
-      if (a === 'cancelar') fecharFolha(); else if (a === 'ler') ler(); else if (a === 'mandar') mandar();
-    };
-    desenhar();
-    setTimeout(function () { var i = $('l-link'); if (i) i.focus(); }, 50);
-  }
-
-  // ---------- Grupos ----------
-  function contar(gid, tipo, dias) { var lim = desdeDias(dias); return D.eventos.filter(function (e) { return e.grupo_id === gid && e.tipo === tipo && e.em >= lim; }).length; }
-  function publicadas(gid, dias) { var lim = desdeDias(dias); return D.publicacoes.filter(function (p) { return p.grupo_id === gid && p.publicado_em && p.publicado_em >= lim; }); }
-
-  function cartaoGrupo(g, titulo, sub) {
-    var saldo = contar(g.id, 'entrou', 7) - contar(g.id, 'saiu', 7);
-    return '<article class="cat"><div class="cat-topo"><span class="avatar" aria-hidden="true">' + esc(iniciais(g.nome)) + '</span><div class="txt"><div class="cat-nome">' + esc(titulo) + '</div><div class="cat-grupo">' + esc(sub) + '</div></div>' +
-      (saldo < 0 ? '<span class="aviso-tag">Perdendo membros</span>' : '') + '</div>' +
-      '<div class="numeros"><div class="num"><b>' + milhar(g.membros) + '</b><span>membros</span></div>' +
-      '<div class="num"><b class="' + (saldo < 0 ? 'menos' : saldo > 0 ? 'mais' : '') + '">' + (saldo > 0 ? '+' : saldo < 0 ? '−' : '') + Math.abs(saldo) + '</b><span>saldo na semana</span></div>' +
-      '<div class="num"><b>' + publicadas(g.id, 7).length + '</b><span>ofertas na semana</span></div></div>' +
-      '<div class="cat-acoes"><button class="btn-peq" data-act="convite" data-id="' + esc(g.id) + '">Copiar convite</button><button class="btn-peq" data-act="ver-desempenho" data-id="' + esc(g.id) + '">Ver desempenho</button></div></article>';
-  }
-
-  function telaGrupos() {
-    var total = D.grupos.reduce(function (s, g) { return s + g.membros; }, 0);
-    $('topo').innerHTML = cabecalho('Categorias e grupos');
-    var cats = D.categorias.slice().sort(function (a, b) { return a.ordem - b.ordem; }).map(function (c) {
-      var g = grupoDaCategoria(c.id);
-      return g ? cartaoGrupo(g, c.nome, g.nome) : '<article class="cat"><div class="cat-nome">' + esc(c.nome) + '</div><p class="ajuda">Sem grupo ligado.</p></article>';
-    }).join('');
-    var soltos = D.grupos.filter(function (g) { return !categoria(g.categoria_id); });
-    $('main').innerHTML = '<div class="conteudo"><p class="ajuda">' + D.grupos.length + ' grupos, ' + milhar(total) + ' membros no total</p>' + cats +
-      (soltos.length ? '<p class="rotulo" style="margin:8px 0 0">Grupos sem categoria</p>' + soltos.map(function (g) { return cartaoGrupo(g, g.nome, 'Recebe ofertas de qualquer categoria'); }).join('') : '') +
-      '<button class="btn btn-tracejado" data-act="nova-categoria">+ Criar grupo</button></div>';
-  }
-
-  function folhaNovaCategoria() {
-    var nomeEditado = false;
-    abrirFolha('<span class="alca"></span><h2 id="folha-titulo">Criar grupo</h2>' +
-      '<p class="ajuda">O bot cria o grupo no WhatsApp, fica como administrador e gera o link de convite. Vocês entram pelo convite.</p>' +
-      '<div class="campo"><label for="c-cat">Categoria</label><input type="text" id="c-cat" list="c-cats" placeholder="Ex.: Eletrônicos" autocomplete="off">' +
-        '<datalist id="c-cats">' + D.categorias.filter(function (c) { return !grupoDaCategoria(c.id); }).map(function (c) { return '<option value="' + esc(c.nome) + '">'; }).join('') + '</datalist>' +
-        '<p class="ajuda">Use uma categoria nova ou uma que ainda não tem grupo.</p></div>' +
-      '<div class="campo"><label for="c-grupo">Nome do grupo</label><input type="text" id="c-grupo" value="Etiqueta Amarela " maxlength="100" autocomplete="off"></div>' +
-      '<p class="ajuda erro" id="c-erro" hidden></p>' +
-      '<div class="linha-btns"><button class="btn btn-neutro" data-f="cancelar">Cancelar</button><button class="btn btn-cheio" style="flex:1.6 1 0" data-f="salvar">Criar grupo</button></div>');
-    $('c-grupo').addEventListener('input', function () { nomeEditado = true; $('c-erro').hidden = true; });
-    $('c-cat').addEventListener('input', function () { $('c-erro').hidden = true; if (!nomeEditado) $('c-grupo').value = 'Etiqueta Amarela ' + $('c-cat').value.trim(); });
-    estado.folhaClique = function (b) {
-      if (b.getAttribute('data-f') === 'cancelar') return fecharFolha();
-      if (b.getAttribute('data-f') !== 'salvar') return;
-      var nome = $('c-cat').value.trim(), gnome = $('c-grupo').value.trim();
-      var id = nome.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-      var existente = D.categorias.filter(function (c) { return c.id === id || c.nome.toLowerCase() === nome.toLowerCase(); })[0];
-      var erro = !nome ? 'Informe a categoria.' : existente && grupoDaCategoria(existente.id) ? 'A categoria ' + existente.nome + ' já tem grupo.' :
-        !gnome || gnome === 'Etiqueta Amarela' ? 'Informe o nome do grupo.' : '';
-      if (erro) { $('c-erro').textContent = erro; $('c-erro').hidden = false; return; }
-      var cat = existente || { id: id || 'cat-' + Date.now(), nome: nome, ordem: D.categorias.length + 1 };
-      if (!existente) D.categorias.push(cat);
-      // Demonstração: simula o que o bot fará no servidor (criar grupo + gerar convite).
-      D.grupos.push({ id: 'g-' + cat.id, categoria_id: cat.id, nome: gnome, convite: 'https://chat.whatsapp.com/DEMO-' + cat.id.toUpperCase(), limite_dia: 5, membros: 1 });
-      fecharFolha(); toast('Grupo ' + gnome + ' criado. O convite já pode ser copiado.'); render();
-    };
-  }
-
-  // ---------- Desempenho ----------
-  function telaDesempenho() {
-    if (!grupo(estado.grupoDesempenho)) estado.grupoDesempenho = D.grupos[0].id;
-    var g = grupo(estado.grupoDesempenho), dias = estado.periodo, c = categoria(g.categoria_id);
-    $('topo').innerHTML = cabecalho('Desempenho');
-    var ent = contar(g.id, 'entrou', dias), sai = contar(g.id, 'saiu', dias);
-    var pubs = publicadas(g.id, dias).sort(function (a, b) { return a.publicado_em < b.publicado_em ? 1 : -1; });
-    var diasPeriodo = dias || 30;
-    function saidasApos(p) {
-      var t = parse(p.publicado_em).getTime();
-      return D.eventos.filter(function (e) { if (e.grupo_id !== g.id || e.tipo !== 'saiu') return false; var d = parse(e.em).getTime() - t; return d >= 0 && d <= 3600e3; }).length;
-    }
-    var totalApos = pubs.reduce(function (s, p) { return s + saidasApos(p); }, 0);
-
-    $('main').innerHTML = '<div class="conteudo">' +
-      '<div class="grupo-sel" aria-label="Escolha o grupo">' + D.grupos.map(function (x) {
-        var cx = categoria(x.categoria_id);
-        return '<button class="chip' + (x.id === g.id ? ' on' : '') + '" aria-pressed="' + (x.id === g.id) + '" data-grupo-d="' + esc(x.id) + '">' + esc(cx ? cx.nome : x.nome.replace(/^Etiqueta Amarela\s*/, '')) + '</button>';
-      }).join('') + '</div>' +
-      '<div><div class="cat-nome">' + esc(g.nome) + '</div><div class="cat-grupo">' + (c ? 'Categoria ' + esc(c.nome) : 'Sem categoria') + '</div></div>' +
-      '<div class="seg">' + [[7, '7 dias'], [30, '30 dias'], [0, 'Tudo']].map(function (p) { return '<button data-periodo="' + p[0] + '" class="' + (dias === p[0] ? 'on' : '') + '" aria-pressed="' + (dias === p[0]) + '">' + p[1] + '</button>'; }).join('') + '</div>' +
-      '<div class="kpis">' +
-        '<div class="kpi"><div class="r">Membros</div><b>' + milhar(g.membros) + '</b><div class="d"><span class="mais">' + ent + ' entraram</span>, <span class="menos">' + sai + ' saíram</span></div></div>' +
-        '<div class="kpi"><div class="r">Ofertas publicadas</div><b>' + pubs.length + '</b><div class="d">' + (pubs.length / diasPeriodo).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' por dia · limite ' + g.limite_dia + '</div></div>' +
-        '<div class="kpi"><div class="r">Saíram logo após publicar</div><b class="' + (totalApos ? 'menos' : '') + '">' + totalApos + '</b><div class="d">até 1 h depois de uma oferta</div></div>' +
-        '<div class="kpi futuro"><div class="r">Cliques nos links</div><b>—</b><div class="d">Chega com o link curto</div></div>' +
-      '</div>' +
-      '<section class="bloco"><h2>Últimas publicadas</h2>' + (pubs.length ? pubs.slice(0, 8).map(function (p) {
-        var o = oferta(p.oferta_id), s = saidasApos(p);
-        return '<div class="linha-pub">' + miniatura(o, true) + '<span class="t1">' + esc(o ? o.produto : '') + '</span><span class="t2">' + esc(quando(p.publicado_em)) + (s ? ' · <span class="menos">' + s + (s > 1 ? ' saíram' : ' saiu') + '</span>' : '') + '</span></div>';
-      }).join('') : '<p class="ajuda">Nenhuma oferta publicada nesse período.</p>') + '</section>' +
-      '<p class="ajuda">Comissão e vendas entram com a importação do relatório do Mercado Livre (próximas fases).</p>' +
-      '</div>';
-  }
-
-  // ---------- navegação ----------
-  function irPara(aba) {
-    estado.aba = aba; estado.editando = false; gravar('ea_aba', aba); fecharFolha(); render(); window.scrollTo(0, 0);
-  }
-
-  function render() {
-    var n = pendentes().length;
-    $('n-aprovar').hidden = !n; $('n-aprovar').textContent = n;
-    Array.prototype.forEach.call(document.querySelectorAll('#abas button'), function (b) {
-      var on = b.getAttribute('data-aba') === estado.aba; b.classList.toggle('on', on);
-      if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
-    });
-    ({ aprovar: telaAprovar, grupos: telaGrupos, desempenho: telaDesempenho }[estado.aba] || telaAprovar)();
-  }
-
-  $('abas').addEventListener('click', function (e) { var b = e.target.closest('button[data-aba]'); if (b) irPara(b.getAttribute('data-aba')); });
-
-  document.addEventListener('click', function (e) {
-    if (e.target.id === 'veu') return fecharFolha();
-    var b = e.target.closest('button'); if (!b || b.closest('#abas')) return;
-    if (b.closest('#folha')) { if (estado.folhaClique) estado.folhaClique(b); return; }
-    if (b.hasAttribute('data-ir')) return irPara(b.getAttribute('data-ir'));
-    if (b.hasAttribute('data-filtro')) { estado.filtroAprovar = b.getAttribute('data-filtro'); estado.editando = false; return render(); }
-    if (b.hasAttribute('data-periodo')) { estado.periodo = +b.getAttribute('data-periodo'); return render(); }
-    if (b.hasAttribute('data-grupo-d')) { estado.grupoDesempenho = b.getAttribute('data-grupo-d'); gravar('ea_grupo', estado.grupoDesempenho); return render(); }
-    var act = b.getAttribute('data-act'); if (!act) return;
-    var o = pendentes()[estado.indice];
-    switch (act) {
-      case 'nao': o.status = 'nao'; o.decidido_em = agora(); toast('Recusada'); render(); break;
-      case 'sim': if (!(o.grupos || []).length) { toast('Escolha o grupo antes de publicar'); folhaTrocar(o); } else folhaAgendar(o); break;
-      case 'colar': folhaColarLink(); break;
-      case 'trocar': folhaTrocar(o); break;
-      case 'editar': estado.editando = true; render(); $('txt-msg').focus(); break;
-      case 'cancelar-edicao': estado.editando = false; render(); break;
-      case 'salvar-edicao': o.mensagem = $('txt-msg').value; estado.editando = false; render(); toast('Mensagem salva'); break;
-      case 'desagendar':
-        var id = b.getAttribute('data-id');
-        D.publicacoes = D.publicacoes.filter(function (p) { return p.oferta_id !== id || p.publicado_em; });
-        var od = oferta(id); od.status = 'pendente'; od.decidido_em = ''; toast('Voltou para aprovar'); render(); break;
-      case 'reabrir': var orc = oferta(b.getAttribute('data-id')); orc.status = 'pendente'; orc.decidido_em = ''; toast('Voltou para aprovar'); render(); break;
-      case 'convite':
-        var g = grupo(b.getAttribute('data-id'));
-        (navigator.clipboard ? navigator.clipboard.writeText(g.convite) : Promise.reject()).then(function () { toast('Convite copiado'); }, function () { prompt('Copie o link de convite:', g.convite); });
-        break;
-      case 'ver-desempenho': estado.grupoDesempenho = b.getAttribute('data-id'); gravar('ea_grupo', estado.grupoDesempenho); irPara('desempenho'); break;
-      case 'nova-categoria': folhaNovaCategoria(); break;
-    }
+function render() {
+  if (!estado.usuario || $('app').hidden) return;
+  if (estado.editando) return;   // não redesenhar por cima do texto sendo editado
+  const n = pendentes().length;
+  $('n-aprovar').hidden = !n; $('n-aprovar').textContent = n;
+  document.querySelectorAll('#abas button').forEach((b) => {
+    const on = b.getAttribute('data-aba') === estado.aba; b.classList.toggle('on', on);
+    if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
+  ({ aprovar: telaAprovar, grupos: telaGrupos, desempenho: telaDesempenho }[estado.aba] || telaAprovar)();
+}
 
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('veu')) fecharFolha(); });
+$('abas').addEventListener('click', (e) => { const b = e.target.closest('button[data-aba]'); if (b) irPara(b.getAttribute('data-aba')); });
 
-  render();
-})();
+document.addEventListener('click', async (e) => {
+  if (e.target.id === 'veu') return fecharFolha();
+  const b = e.target.closest('button'); if (!b || b.closest('#abas')) return;
+  if (b.closest('#folha')) { if (estado.folhaClique) estado.folhaClique(b); return; }
+  if (b.hasAttribute('data-filtro')) { estado.filtroAprovar = b.getAttribute('data-filtro'); estado.editando = false; return render(); }
+  const act = b.getAttribute('data-act'); if (!act) return;
+  if (act === 'entrar') return entrar();
+  if (act === 'outra-conta') { await signOut(auth); return entrar(); }
+  if (act === 'conta') return menuConta();
+  const o = pendentes()[estado.indice], u = estado.usuario;
+  try {
+    switch (act) {
+      case 'nao':
+        await updateDoc(doc(db, 'ofertas', o.id), { status: 'nao', decididaEm: serverTimestamp(), decididaPor: u.email }); toast('Recusada'); break;
+      case 'sim':
+        if (!gruposDa(o).length) { toast('Escolha o grupo antes de publicar'); folhaTrocar(o); } else folhaAgendar(o); break;
+      case 'trocar': folhaTrocar(o); break;
+      case 'editar': estado.editando = true; telaAprovar(); $('txt-msg').focus(); break;
+      case 'cancelar-edicao': estado.editando = false; render(); break;
+      case 'salvar-edicao': {
+        const texto = $('txt-msg').value;
+        await updateDoc(doc(db, 'ofertas', o.id), { mensagem: texto });
+        o.mensagem = texto; estado.editando = false; render(); toast('Mensagem salva'); break;
+      }
+      case 'desagendar': {
+        const id = b.getAttribute('data-id'), lote = writeBatch(db);
+        estado.mensagens.filter((m) => m.ofertaId === id).forEach((m) => lote.update(doc(db, 'mensagens', m.id), { status: 'cancelada' }));
+        lote.update(doc(db, 'ofertas', id), { status: 'pendente', decididaEm: null, decididaPor: u.email });
+        await lote.commit(); toast('Voltou para aprovar'); break;
+      }
+      case 'reabrir':
+        await updateDoc(doc(db, 'ofertas', b.getAttribute('data-id')), { status: 'pendente', decididaEm: null, decididaPor: u.email }); toast('Voltou para aprovar'); break;
+      case 'convite': {
+        const g = grupo(b.getAttribute('data-id'));
+        (navigator.clipboard ? navigator.clipboard.writeText(g.convite) : Promise.reject()).then(() => toast('Convite copiado'), () => prompt('Copie o link de convite:', g.convite));
+        break;
+      }
+      case 'tentar':
+        await updateDoc(doc(db, 'grupos', b.getAttribute('data-id')), { status: 'criar', erro: '' }); toast('Pedido enviado de novo'); break;
+      case 'novo-grupo': folhaNovoGrupo(); break;
+    }
+  } catch (err) { falhou(err); }
+});
+
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('veu')) fecharFolha(); });
 </script>
 </body>
 </html>

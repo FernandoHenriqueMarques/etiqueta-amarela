@@ -2,8 +2,7 @@
 
 Saída (destino):
   firestore (padrão)  grava em ofertas/{id do anúncio} no Firestore (ver firestore.py)
-  js                  `bot-ofertas.js` na raiz do site, no formato de `mock-dados.js`
-                      (origem = bot), para o modo demonstração do app
+  js                  `bot-ofertas.js` na raiz do repo (formato antigo da POC; fora do git)
 Histórico de preços e sugestões em data/ofertas.db. Com dry_run nada é gravado (nem o banco).
 """
 import json
@@ -15,7 +14,7 @@ from pathlib import Path
 
 from .ml import Painel
 
-# Nossas categorias (as do app de demonstração) -> busca no hub.
+# Nossas categorias (casa, tenis, perfumes; vazio = geral) -> busca no hub.
 # Grupo "geral" recebe o que vem das listas gerais.
 FONTES = [
     # (categoria_id, grupo_id, filtros do hub, busca)

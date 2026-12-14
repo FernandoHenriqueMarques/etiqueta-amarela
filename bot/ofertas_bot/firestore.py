@@ -16,7 +16,7 @@ COLECAO = "ofertas"
 LOJA = "mercadolivre"
 # Recapturados a cada coleta (tudo menos status e coletadaEm).
 COLETADOS = ["titulo", "preco", "precoAntigo", "desconto", "link", "imagem", "loja",
-             "mensagem", "nota", "motivos"]
+             "categoria", "mensagem", "nota", "motivos"]
 
 
 def _carregar_env():
@@ -60,6 +60,7 @@ def documento(of):
         "link": of["link"],
         "imagem": of["imagem"],
         "loja": LOJA,
+        "categoria": of["categoria_id"] or "geral",   # casa | tenis | perfumes | geral
         "mensagem": of["mensagem"],
         "nota": of["nota"],
         "motivos": of["motivos"],

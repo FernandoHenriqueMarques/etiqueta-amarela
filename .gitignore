@@ -13,3 +13,6 @@ firebase-admin.json
 .firebase/
 firebase-debug*.log
 firestore-debug*.log
+
+# saída antiga do bot (--saida js)
+bot-ofertas.js

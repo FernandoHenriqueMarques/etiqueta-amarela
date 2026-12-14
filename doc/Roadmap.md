@@ -1,12 +1,14 @@
 # Roadmap — Etiqueta Amarela
 
-## Fase 1 — Painel v2 (front) em modo demonstração
-- [ ] 4 abas (Aprovar, Nova oferta, Grupos, Desempenho) conforme o canvas "Painel v2".
-- [ ] Dados de exemplo; as mudanças ficam só no navegador.
-- [ ] Publicado no GitHub Pages para validação.
+## Fase 1 — Painel v2 ligado ao Firebase (2026-12-14)
+- [x] Login Google + `aprovados/{e-mail}`; sem modo demonstração (a POC foi descontinuada).
+- [x] Aprovar/recusar, editar mensagem, enviar agora ou agendar (hoje/amanhã) → `mensagens/`.
+- [x] Grupos: pedido de criação pelo painel (`grupos/`, status `criar`); o servidor cria no WhatsApp.
+- [ ] "+ Colar link" volta quando o extrator ler um link sob demanda no servidor.
 
-## Fase 2 — Servidor e banco
-Decisão em aberto: onde roda a API.
+## Fase 2 — Servidor (MAC MINI SERVER, Admin SDK)
+Decidido: Firebase (Spark) como banco; o servidor de casa roda coletor, criador de grupos e
+publicador com o Admin SDK. (Texto abaixo é o plano antigo, mantido como histórico.)
 - Recomendação: API própria (FastAPI + SQLite, mesmo padrão do KidsFlix) no MAC MINI SERVER
   para validar, exposta em HTTPS. O site no GitHub Pages é HTTPS e não pode chamar `http://` da
   rede de casa. Depois, a mesma API vai pra nuvem em produção.

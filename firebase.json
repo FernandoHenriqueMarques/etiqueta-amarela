@@ -23,7 +23,8 @@
       "bot/**",
       "bot-ofertas.js",
       "apps-script/**",
-      "doc/**"
+      "doc/**",
+      "bot-ofertas.js"
     ]
   }
 }
