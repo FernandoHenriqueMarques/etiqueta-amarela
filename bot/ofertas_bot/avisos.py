@@ -98,6 +98,24 @@ def criar_grupo(nome, descricao="", somente_admins=True):
     return jid, convite
 
 
+def convite(jid):
+    """Link de convite do grupo (o bot precisa ser admin)."""
+    c = evolution("GET", "/group/inviteCode", consulta={"groupJid": jid})
+    url = c.get("inviteUrl") or (f"https://chat.whatsapp.com/{c['inviteCode']}" if c.get("inviteCode") else "")
+    if not url:
+        raise FalhaWhatsApp(f"sem convite: {str(c)[:200]}")
+    return url
+
+
+def definir_descricao(jid, texto):
+    evolution("POST", "/group/updateGroupDescription", {"description": texto}, {"groupJid": jid})
+
+
+def descricao_atual(jid):
+    """A descrição que o WhatsApp tem hoje para o grupo (para conferir depois de mudar)."""
+    return (evolution("GET", "/group/findGroupInfos", consulta={"groupJid": jid}).get("desc") or "").strip()
+
+
 # ---------- avisos ----------
 _ultimo_telegram = [0.0]
 _suprimidos = [0]
