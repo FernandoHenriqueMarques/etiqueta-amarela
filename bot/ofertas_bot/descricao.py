@@ -19,8 +19,14 @@ Alguns são links de afiliados. Isso significa que, quando você realiza uma com
 
 Etiqueta Amarela – Sua oportunidade de comprar melhor!"""
 
-CATEGORIAS = {"geral": ("🛍️", "Geral"), "casa": ("🏠", "Casa"), "tenis": ("👟", "Tênis"), "perfumes": ("🧴", "Perfumes")}
+CATEGORIAS = {"geral": ("🛍️", "Geral"), "casa": ("🏠", "Casa"), "tenis": ("👟", "Tênis"), "perfumes": ("🧴", "Cosméticos e perfumaria")}
 LIMITE = 2048   # tamanho máximo da descrição de grupo no WhatsApp
+
+
+def nome_padrao(categoria):
+    """Nome padrão do grupo: "Etiqueta Amarela <categoria>" (ex.: Etiqueta Amarela Tênis)."""
+    rotulo = CATEGORIAS.get(categoria or "geral")
+    return f"Etiqueta Amarela {rotulo[1]}" if rotulo else ""
 
 
 def _rotulo(g):

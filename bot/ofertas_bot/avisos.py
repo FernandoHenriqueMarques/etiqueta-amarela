@@ -8,6 +8,7 @@
   no máximo 1 aviso por hora.
 Tudo pode ser trocado por variáveis de ambiente nos testes (WA_SEND, EVOLUTION_URL, ...).
 """
+import base64
 import json
 import os
 import subprocess
@@ -105,6 +106,30 @@ def convite(jid):
     if not url:
         raise FalhaWhatsApp(f"sem convite: {str(c)[:200]}")
     return url
+
+
+def info_grupo(jid):
+    return evolution("GET", "/group/findGroupInfos", consulta={"groupJid": jid})
+
+
+def somente_admins(jid):
+    """Só admins enviam mensagens no grupo ("announcement")."""
+    evolution("POST", "/group/updateSetting", {"action": "announcement"}, {"groupJid": jid})
+
+
+def foto_grupo(jid):
+    """Bytes da foto atual do grupo (vazio se não tiver)."""
+    url = evolution("POST", "/chat/fetchProfilePictureUrl", {"number": jid}).get("profilePictureUrl")
+    if not url:
+        return b""
+    try:
+        return urllib.request.urlopen(url, timeout=60).read()
+    except OSError as e:
+        raise FalhaWhatsApp(f"não baixei a foto do grupo: {e}") from e
+
+
+def definir_foto(jid, imagem):
+    evolution("POST", "/group/updateGroupPicture", {"image": base64.b64encode(imagem).decode()}, {"groupJid": jid})
 
 
 def definir_descricao(jid, texto):

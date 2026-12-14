@@ -18,7 +18,9 @@ from google.cloud.firestore_v1 import transactional
 from google.cloud.firestore_v1.base_query import FieldFilter
 
 from . import avisos
-from .descricao import descricao_para
+from pathlib import Path
+
+from .descricao import descricao_para, nome_padrao
 from .firestore import _cliente
 
 ATRASO_MAX = timedelta(hours=2)
@@ -52,27 +54,84 @@ def garantir_grupo_admin(db, dry_run=False):
     avisos.enviar(jid, "Olá! Aqui vou avisar quando a seleção de ofertas estiver pronta e quando algo der errado.")
 
 
+LOGO_CACHE = Path(__file__).resolve().parents[1] / "data" / "logo-grupos.jpg"
+
+
+def logo_padrao(db):
+    """A logo dos grupos = a foto atual do grupo Geral. Guarda uma cópia para quando não der para ler."""
+    for i, g in grupos_prontos(db):
+        if g.get("categoria") == "geral":
+            try:
+                img = avisos.foto_grupo(g["jid"])
+            except avisos.FalhaWhatsApp as e:
+                _log(f"não li a foto do Geral: {e}")
+                break
+            if img:
+                try:
+                    LOGO_CACHE.parent.mkdir(exist_ok=True)
+                    LOGO_CACHE.write_bytes(img)
+                except OSError:
+                    pass
+                return img
+            break
+    return LOGO_CACHE.read_bytes() if LOGO_CACHE.exists() else b""
+
+
+def padronizar_grupo(db, jid, nome):
+    """Padrão de todo grupo de ofertas: só admins enviam mensagens e a logo do Geral.
+    Confere lendo de volta no WhatsApp. Devolve a lista do que não ficou certo."""
+    problemas = []
+    try:
+        avisos.somente_admins(jid)
+    except avisos.FalhaWhatsApp as e:
+        _log(f"não restringi {nome!r}: {e}")
+    logo = logo_padrao(db)
+    if logo:
+        try:
+            avisos.definir_foto(jid, logo)
+        except avisos.FalhaWhatsApp as e:
+            _log(f"não apliquei a logo em {nome!r}: {e}")
+    else:
+        problemas.append("sem logo (o grupo Geral está sem foto)")
+    time.sleep(ESPERA_CONFERIR)
+    try:
+        info = avisos.info_grupo(jid)
+        if not info.get("announce"):
+            problemas.append("não ficou só admins enviando mensagens")
+        if (info.get("subject") or "") != nome:
+            problemas.append(f"nome ficou {info.get('subject')!r}")
+        if logo and not avisos.foto_grupo(jid):
+            problemas.append("a logo não foi aplicada")
+    except avisos.FalhaWhatsApp as e:
+        problemas.append(f"não consegui conferir o grupo ({e})")
+    return problemas
+
+
 def criar_grupos_pedidos(db, dry_run=False):
     """Cria (no máximo) um grupo pedido no painel. Devolve o id do grupo criado, ou None."""
     pedidos = list(db.collection("grupos").where(filter=FieldFilter("status", "==", "criar")).limit(1).stream())
     for d in pedidos:
         g = d.to_dict()
+        nome = nome_padrao(g.get("categoria")) or g.get("nome", "")   # padrão: "Etiqueta Amarela <categoria>"
         if dry_run:
-            _log(f"[dry-run] criaria o grupo {g.get('nome')!r} (categoria {g.get('categoria')})")
+            _log(f"[dry-run] criaria o grupo {nome!r} (categoria {g.get('categoria')})")
             continue
         # o grupo novo já nasce com a descrição final (texto padrão + menu dos outros grupos)
         cfg = db.collection("config").document("geral").get().to_dict() or {}
         desc = descricao_para(d.id, grupos_prontos(db)) if cfg.get("descricoesAtivas") else "Ofertas selecionadas pelo Etiqueta Amarela."
         try:
-            jid, convite = avisos.criar_grupo(g["nome"], desc)
+            jid, convite = avisos.criar_grupo(nome, desc, somente_admins=False)
         except avisos.FalhaWhatsApp as e:
-            d.reference.update({"status": "erro", "erro": "O WhatsApp recusou a criação do grupo.", "erroDetalhe": str(e)[:300]})
-            _log(f"erro ao criar grupo {g.get('nome')!r}: {e}")
-            avisos.avisar_admin(db, f"⚠️ Não consegui criar o grupo *{g.get('nome')}*. No painel, dá pra tentar de novo.")
+            d.reference.update({"status": "erro", "nome": nome, "erro": "O WhatsApp recusou a criação do grupo.", "erroDetalhe": str(e)[:300]})
+            _log(f"erro ao criar grupo {nome!r}: {e}")
+            avisos.avisar_admin(db, f"⚠️ Não consegui criar o grupo *{nome}*. No painel, dá pra tentar de novo.")
             continue
-        d.reference.update({"status": "pronto", "jid": jid, "convite": convite, "erro": "", "criadoNoWhatsAppEm": _agora()})
-        _log(f"grupo criado: {g.get('nome')!r} {jid}")
-        avisos.avisar_admin(db, f"✅ Grupo *{g.get('nome')}* criado no WhatsApp.\nConvite: {convite}")
+        problemas = padronizar_grupo(db, jid, nome)
+        d.reference.update({"status": "pronto", "nome": nome, "jid": jid, "convite": convite, "erro": "",
+                            "criadoNoWhatsAppEm": _agora(), "padraoProblemas": problemas})
+        _log(f"grupo criado: {nome!r} {jid}" + (f" (atenção: {'; '.join(problemas)})" if problemas else ""))
+        avisos.avisar_admin(db, f"✅ Grupo *{nome}* criado no WhatsApp (só admins enviam, com a logo).\nConvite: {convite}"
+                            + (f"\n⚠️ Atenção: {'; '.join(problemas)}." if problemas else ""))
         return d.id
     return None
 
