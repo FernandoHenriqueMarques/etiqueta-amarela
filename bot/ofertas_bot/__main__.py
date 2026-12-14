@@ -9,6 +9,7 @@ Comandos:
   exportar   (roda sozinho no fim do login) com a sessão salva, tira os prints do painel.
   coletar    busca ofertas no hub, dá nota, gera links e grava no Firestore
              (--saida js: grava ../bot-ofertas.js, como antes; --dry-run: não grava nada)
+  servidor   (MAC MINI SERVER) publica as mensagens aprovadas e cria os grupos pedidos no painel
   verificar  sem janela, usa só a sessão salva e tenta abrir as páginas do painel.
              Responde: a sessão ainda vale? (rodar no Mac e depois no MAC MINI SERVER)
 """
@@ -226,7 +227,7 @@ def verificar():
     sys.exit(0 if ok else 1)
 
 
-def coletar(sem_links=False, maximo=None, destino="firestore", dry_run=False):
+def coletar(sem_links=False, maximo=None, destino="firestore", dry_run=False, avisar=False):
     """Busca ofertas no hub, dá nota e grava no Firestore (ou ../bot-ofertas.js)."""
     from .coletor import coletar as _coletar
     from .ml import SemLogin
@@ -236,27 +237,73 @@ def coletar(sem_links=False, maximo=None, destino="firestore", dry_run=False):
     if not tag and not sem_links:
         sys.exit("Falta a etiqueta de afiliado: data/config.json {\"tag\": \"...\"} ou OFERTAS_TAG.")
     saida = Path(os.environ.get("OFERTAS_SAIDA") or BASE.parent / "bot-ofertas.js")
+    aviso = (lambda t: _avisar(t)) if (avisar and not dry_run) else (lambda t: None)
     try:
-        _coletar(SESSAO, _ua(), tag, DATA / "ofertas.db", saida, gerar_links=not sem_links,
-                 maximo=maximo, destino=destino, dry_run=dry_run)
+        r = _coletar(SESSAO, _ua(), tag, DATA / "ofertas.db", saida, gerar_links=not sem_links,
+                     maximo=maximo, destino=destino, dry_run=dry_run)
     except SemLogin as e:
+        aviso("⚠️ A sessão do Mercado Livre expirou: o bot parou de buscar ofertas. "
+              "É preciso fazer o login de novo (bot/README.md, navegador remoto).")
         sys.exit(f"Sessão expirou ({e}). Faça o login de novo.")
+    except Exception as e:
+        aviso(f"⚠️ A coleta de ofertas falhou: {str(e)[:200]}")
+        raise
+    if destino == "firestore" and avisar and not dry_run:
+        hora = datetime.now().strftime("%Hh")
+        fila = _fila_pendente()
+        fila_txt = f"{fila} oferta(s) esperando aprovação" if fila is not None else "Confira a fila"
+        if r["novas"]:
+            aviso(f"🛍️ Coleta das {hora}: {r['novas']} oferta(s) nova(s). {fila_txt} no painel:\n{PAINEL}")
+        else:
+            aviso(f"🔎 Coleta das {hora}: nenhuma oferta nova desta vez. {fila_txt} no painel:\n{PAINEL}")
     if destino == "js" and not dry_run:
         print(f"Gravado: {saida}")
 
 
+PAINEL = "https://fernandohenriquemarques.github.io/etiqueta-amarela/"
+
+
+def _fila_pendente():
+    from google.cloud.firestore_v1.base_query import FieldFilter
+    from .firestore import _cliente
+    try:
+        q = _cliente().collection("ofertas").where(filter=FieldFilter("status", "==", "pendente"))
+        return int(q.count().get()[0][0].value)
+    except Exception:
+        return None
+
+
+def _avisar(texto):
+    from .avisos import avisar_admin
+    from .firestore import _cliente
+    try:
+        avisar_admin(_cliente(), texto)
+    except Exception as e:
+        print(f"(aviso não enviado: {e}) {texto}")
+
+
+def servidor(uma_vez=False, dry_run=False):
+    """Publica as mensagens aprovadas e cria os grupos pedidos no painel (MAC MINI SERVER)."""
+    from .servidor import servir
+    servir(uma_vez=uma_vez, dry_run=dry_run)
+
+
 def main():
     p = argparse.ArgumentParser(prog="ofertas_bot")
-    p.add_argument("comando", choices=["login", "verificar", "exportar", "coletar"])
+    p.add_argument("comando", choices=["login", "verificar", "exportar", "coletar", "servidor"])
     p.add_argument("--sem-links", action="store_true", help="coletar sem gerar links meli.la")
     p.add_argument("--max", type=int, help="quantas sugestões no máximo (padrão: MAX_SUGESTOES do coletor)")
     p.add_argument("--saida", choices=["firestore", "js"], default="firestore",
                    help="onde gravar: firestore (padrão) ou js (../bot-ofertas.js, formato antigo)")
     p.add_argument("--dry-run", action="store_true",
                    help="coleta e mostra o que faria, sem gravar nada (Firestore, .js nem banco local)")
+    p.add_argument("--avisar", action="store_true", help="coletar: avisa no grupo admin (seleção pronta, sessão expirada)")
+    p.add_argument("--uma-vez", action="store_true", help="servidor: roda um ciclo só e sai")
     a = p.parse_args()
     if a.comando == "coletar":
-        coletar(a.sem_links, a.max, a.saida, a.dry_run)
+        coletar(a.sem_links, a.max, a.saida, a.dry_run, a.avisar)
+    elif a.comando == "servidor":
+        servidor(a.uma_vez, a.dry_run)
     else:
         {"login": login, "verificar": verificar, "exportar": exportar}[a.comando]()
 

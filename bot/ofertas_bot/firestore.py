@@ -31,6 +31,10 @@ def _carregar_env():
 
 
 def _cliente():
+    if os.environ.get("FIRESTORE_EMULATOR_HOST"):   # testes: nunca toca a produção
+        from google.auth.credentials import AnonymousCredentials
+        from google.cloud import firestore as gcf
+        return gcf.Client(project=os.environ.get("GCLOUD_PROJECT", "clube-etiqueta-amarela"), credentials=AnonymousCredentials())
     _carregar_env()
     cred = os.environ.get("GOOGLE_APPLICATION_CREDENTIALS")
     if not cred or not Path(cred).exists():

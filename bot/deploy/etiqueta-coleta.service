@@ -1,0 +1,12 @@
+[Unit]
+Description=Etiqueta Amarela: coleta de ofertas no hub de afiliado (5 por rodada)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=fernando
+WorkingDirectory=/home/fernando/etiqueta-amarela/bot
+ExecStart=/home/fernando/etiqueta-amarela/bot/.venv/bin/python -m ofertas_bot coletar --max 5 --avisar
+Environment=PYTHONUNBUFFERED=1
+TimeoutStartSec=20min

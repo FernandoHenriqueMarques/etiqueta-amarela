@@ -1,0 +1,166 @@
+"""Serviço do MAC MINI SERVER: publica as mensagens aprovadas e cria os grupos no WhatsApp.
+
+A cada minuto (`ciclo`):
+1. Confere se o WhatsApp (Evolution) está conectado; se não, avisa no Telegram e espera.
+2. Grupo admin: se ainda não existe, cria "Etiqueta Amarela · Admin" e manda o convite no
+   privado do Fernando (`wa-send eu`). JID e convite ficam em config/geral.
+3. Grupos com status "criar": cria no WhatsApp (só o bot, somente admins falam), grava
+   jid/convite/status "pronto" (ou "erro") e avisa no grupo admin. Um por ciclo.
+4. Mensagens "agendada" vencidas: com mais de 2 h de atraso viram "expirada" (o link de
+   afiliado vence); das outras, envia UMA por ciclo (no máximo 1 por minuto no total):
+   agendada -> enviando -> enviada | erro.
+Com dry_run só lê e mostra o que faria.
+"""
+import time
+from datetime import datetime, timedelta, timezone
+
+from google.cloud.firestore_v1 import transactional
+from google.cloud.firestore_v1.base_query import FieldFilter
+
+from . import avisos
+from .firestore import _cliente
+
+ATRASO_MAX = timedelta(hours=2)
+INTERVALO = 60
+NOME_ADMIN = "Etiqueta Amarela · Admin"
+_ultimo_envio = [0.0]
+
+
+def _agora():
+    return datetime.now(timezone.utc)
+
+
+def _log(t):
+    print(f"{datetime.now():%Y-%m-%d %H:%M:%S} {t}", flush=True)
+
+
+# ---------- grupos ----------
+def garantir_grupo_admin(db, dry_run=False):
+    ref = db.collection("config").document("geral")
+    cfg = (ref.get().to_dict() or {})
+    if cfg.get("grupoAdminJid"):
+        return
+    if dry_run:
+        _log(f"[dry-run] criaria o grupo {NOME_ADMIN} e mandaria o convite no privado")
+        return
+    jid, convite = avisos.criar_grupo(NOME_ADMIN, "Avisos do bot de ofertas.", somente_admins=False)
+    ref.set({"grupoAdminJid": jid, "grupoAdminConvite": convite, "grupoAdminCriadoEm": _agora()}, merge=True)
+    _log(f"grupo admin criado: {jid}")
+    avisos.enviar("eu", f"Criei o grupo *{NOME_ADMIN}*, onde vou avisar sobre ofertas e problemas. "
+                        f"Entre pelo convite: {convite}")
+    avisos.enviar(jid, "Olá! Aqui vou avisar quando a seleção de ofertas estiver pronta e quando algo der errado.")
+
+
+def criar_grupos_pedidos(db, dry_run=False):
+    pedidos = list(db.collection("grupos").where(filter=FieldFilter("status", "==", "criar")).limit(1).stream())
+    for d in pedidos:
+        g = d.to_dict()
+        if dry_run:
+            _log(f"[dry-run] criaria o grupo {g.get('nome')!r} (categoria {g.get('categoria')})")
+            continue
+        try:
+            jid, convite = avisos.criar_grupo(g["nome"], "Ofertas selecionadas pelo Etiqueta Amarela.")
+        except avisos.FalhaWhatsApp as e:
+            d.reference.update({"status": "erro", "erro": "O WhatsApp recusou a criação do grupo.", "erroDetalhe": str(e)[:300]})
+            _log(f"erro ao criar grupo {g.get('nome')!r}: {e}")
+            avisos.avisar_admin(db, f"⚠️ Não consegui criar o grupo *{g.get('nome')}*. No painel, dá pra tentar de novo.")
+            continue
+        d.reference.update({"status": "pronto", "jid": jid, "convite": convite, "erro": "", "criadoNoWhatsAppEm": _agora()})
+        _log(f"grupo criado: {g.get('nome')!r} {jid}")
+        avisos.avisar_admin(db, f"✅ Grupo *{g.get('nome')}* criado no WhatsApp.\nConvite: {convite}")
+
+
+# ---------- mensagens ----------
+def _reservar(db, ref):
+    """agendada -> enviando numa transação: garante que ninguém envia a mesma mensagem duas vezes."""
+    @transactional
+    def passo(tx):
+        snap = ref.get(transaction=tx)
+        if not snap.exists or snap.get("status") != "agendada":
+            return False
+        tx.update(ref, {"status": "enviando", "enviandoEm": _agora()})
+        return True
+    return passo(db.transaction())
+
+
+def publicar(db, dry_run=False):
+    agora = _agora()
+    vencidas = []
+    for d in db.collection("mensagens").where(filter=FieldFilter("status", "==", "agendada")).stream():
+        m = d.to_dict()
+        quando = m.get("agendadaPara")
+        if quando and quando <= agora:
+            vencidas.append((quando, d, m))
+    vencidas.sort(key=lambda x: x[0])
+    for quando, d, m in [v for v in vencidas if agora - v[0] > ATRASO_MAX]:
+        _log(f"{'[dry-run] ' if dry_run else ''}expirada ({(agora - quando).total_seconds() / 3600:.1f} h de atraso): {m.get('titulo', '')[:50]}")
+        if not dry_run:
+            d.reference.update({"status": "expirada", "expiradaEm": agora})
+    n_exp = sum(1 for v in vencidas if agora - v[0] > ATRASO_MAX)
+    if n_exp and not dry_run:
+        avisos.avisar_admin(db, f"⏰ {n_exp} oferta(s) aprovada(s) passaram mais de 2 h da hora marcada e não foram enviadas "
+                                "(o link pode ter vencido). Se ainda valer, aprove de novo no painel.")
+    fila = [v for v in vencidas if agora - v[0] <= ATRASO_MAX]
+    if not fila:
+        return
+    if time.time() - _ultimo_envio[0] < INTERVALO:
+        return
+    quando, d, m = fila[0]
+    g = db.collection("grupos").document(m.get("grupoId", "-")).get()
+    gd = g.to_dict() or {}
+    if dry_run:
+        _log(f"[dry-run] enviaria agora em {gd.get('nome', '?')}: {m.get('titulo', '')[:50]} (e mais {len(fila) - 1} na fila)")
+        return
+    if not _reservar(db, d.reference):
+        return
+    _ultimo_envio[0] = time.time()
+    if gd.get("status") != "pronto" or not gd.get("jid"):
+        d.reference.update({"status": "erro", "erro": "grupo sem WhatsApp pronto"})
+        avisos.avisar_admin(db, f"⚠️ Não enviei *{m.get('titulo', '')[:60]}*: o grupo de destino não está pronto.")
+        return
+    try:
+        avisos.enviar(gd["jid"], m.get("texto", ""), m.get("imagem", ""))
+    except avisos.FalhaWhatsApp as e:
+        d.reference.update({"status": "erro", "erro": str(e)[:300]})
+        _log(f"erro ao enviar {d.id}: {e}")
+        avisos.telegram(f"o WhatsApp recusou o envio de uma oferta no grupo {gd.get('nome')}: {e}")
+        return
+    d.reference.update({"status": "enviada", "enviadaEm": _agora()})
+    _log(f"enviada em {gd.get('nome')}: {m.get('titulo', '')[:50]}")
+
+
+# ---------- laço ----------
+def ciclo(db, dry_run=False):
+    if not avisos.whatsapp_conectado():
+        _log("WhatsApp desconectado: nada enviado neste ciclo")
+        if not dry_run:
+            avisos.telegram("o WhatsApp do bot está desconectado (Evolution). Ofertas e grupos estão parados.")
+        return
+    try:
+        garantir_grupo_admin(db, dry_run)
+    except avisos.FalhaWhatsApp as e:
+        _log(f"não consegui criar o grupo admin: {e}")
+        avisos.telegram(f"não consegui criar o grupo admin no WhatsApp: {e}")
+    criar_grupos_pedidos(db, dry_run)
+    publicar(db, dry_run)
+
+
+def servir(uma_vez=False, dry_run=False):
+    db = _cliente()
+    _log("serviço iniciado" + (" (dry-run)" if dry_run else ""))
+    ultimo_erro = ["", 0.0]
+    while True:
+        try:
+            ciclo(db, dry_run)
+        except Exception as e:   # o serviço não pode morrer por um erro pontual
+            _log(f"erro no ciclo: {e!r}")
+            texto = str(e)[:200]
+            if not dry_run and (texto != ultimo_erro[0] or time.time() - ultimo_erro[1] > 3600):
+                ultimo_erro[:] = [texto, time.time()]
+                try:
+                    avisos.avisar_admin(db, f"⚠️ Erro no serviço do bot: {texto}")
+                except Exception:
+                    pass
+        if uma_vez:
+            return
+        time.sleep(INTERVALO)

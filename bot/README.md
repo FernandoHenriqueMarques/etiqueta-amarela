@@ -20,6 +20,18 @@ no `.env` da raiz (fora do git).
 Histórico de preços e sugestões em `data/ofertas.db` (SQLite). Pesos, filtros e categorias no
 topo de `ofertas_bot/coletor.py`. Uma oferta sugerida não volta por 7 dias.
 
+## Servidor (MAC MINI SERVER)
+Instalado em `~/etiqueta-amarela/bot` (venv próprio). Chave do Firebase em
+`~/.config/etiqueta-amarela/firebase-admin.json` (600), apontada pelo `~/etiqueta-amarela/.env`.
+- `etiqueta-bot.service` (sempre ligado): `ofertas_bot servidor` — a cada minuto publica a
+  próxima mensagem aprovada (no máximo 1 por minuto; mais de 2 h de atraso vira `expirada`) e
+  cria os grupos pedidos no painel (só o bot, "somente admins", convite gravado no grupo).
+- `etiqueta-coleta.timer`: de hora em hora, 8h–18h, `coletar --max 5 --avisar`.
+- Avisos: grupo **Etiqueta Amarela · Admin** (criado pelo serviço; convite vai no privado do
+  Fernando). Se o problema for o próprio WhatsApp, aviso pelo Telegram (no máximo 1 por hora).
+- Testar sem mexer em nada: `.venv/bin/python -m ofertas_bot servidor --uma-vez --dry-run`.
+- Logs: `journalctl -u etiqueta-bot -f` e `journalctl -u etiqueta-coleta`.
+
 O login é sempre feito por uma pessoa, na página oficial do Mercado Livre, numa janela do
 navegador. O script nunca recebe nem guarda a senha; guarda só a sessão (cookies) em
 `data/sessao.json`. `data/` fica fora do git: trate como senha.

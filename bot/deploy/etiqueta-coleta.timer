@@ -1,0 +1,9 @@
+[Unit]
+Description=Etiqueta Amarela: coleta de hora em hora, das 8h às 18h (fase de testes)
+
+[Timer]
+OnCalendar=*-*-* 08..18:00:00
+Persistent=false
+
+[Install]
+WantedBy=timers.target

@@ -251,10 +251,11 @@ def coletar(sessao, ua, tag, banco, saida, gerar_links=True, log=print, maximo=N
         db.execute("INSERT INTO sugestoes VALUES (?,?,?,?,?,?)",
                    (o["item_id"], em, n, link, cat, json.dumps(of, ensure_ascii=False)))
 
+    resultado = {"novas": 0, "atualizadas": 0}
     try:
         if destino == "firestore":
             from .firestore import gravar
-            gravar(ofertas, dry_run=dry_run, log=log)
+            resultado["novas"], resultado["atualizadas"] = gravar(ofertas, dry_run=dry_run, log=log)
         elif dry_run:
             log(f"[dry-run] gravaria {len(ofertas)} ofertas em {saida}")
         else:
@@ -268,4 +269,4 @@ def coletar(sessao, ua, tag, banco, saida, gerar_links=True, log=print, maximo=N
     for of in ofertas:
         log(f"  {of['nota']:>3}  {of['categoria_id'] or 'geral':8} {_brl(float(of['preco_pix'])):>12}  "
             f"{of['desconto_pct']:>3}% OFF  {of['produto'][:50]}  {of['link']}")
-    return ofertas
+    return {"ofertas": ofertas, **resultado}
