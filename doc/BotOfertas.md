@@ -73,7 +73,8 @@ como ponto de partida, não como verdade.
 Com `config/programacao.ativa = true`, cada coleta lê o tema do dia (`firestore.tema_de_hoje`) e
 troca as `FONTES` fixas por `coletor.fontes_do_tema`: uma fonte por categoria do ML marcada, uma por
 palavra de busca, e as listas gerais (sem filtro, mais vendidos, comissão extra) quando "Todas" ou
-nada marcado. Tudo vai para a categoria `geral`; o limite `MAX_POR_CATEGORIA` passa a valer por fonte.
+nada marcado. Tudo vai para a categoria `geral`; no máximo `MAX_POR_FONTE_TEMA` (2) ofertas por fonte
+(categoria do ML ou busca), para o dia variar (no 1º teste, com limite 4, vieram 4 eletrodomésticos).
 A mensagem ganha o topo "EMOJI *TEMA* EMOJI" e a oferta guarda `tema = {dia, nome, emoji}`.
 Busca solta é ruidosa ("supermercado" trouxe brinquedo, "limpeza" trouxe sabonete facial): usar termos
 específicos ("sabão em pó"). Alimentos e bebidas (MLB1403) tem poucos produtos no hub (~9).

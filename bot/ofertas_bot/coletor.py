@@ -28,6 +28,7 @@ FONTES = [
 PAGINAS_POR_FONTE = 2          # 18 produtos por página
 MAX_SUGESTOES = 10
 MAX_POR_CATEGORIA = 4
+MAX_POR_FONTE_TEMA = 2         # com programação da semana: por categoria do ML / busca, para o dia variar
 NAO_REPETIR_DIAS = 7
 
 # Filtros mínimos
@@ -217,7 +218,7 @@ def coletar(sessao, ua, tag, banco, saida, gerar_links=True, log=print, maximo=N
         for cat, grp, filtros, busca in fontes:
             for pg in range(PAGINAS_POR_FONTE):
                 cards, _ = p.buscar(filtros, offset=pg * 18, busca=busca)
-                log(f"  {cat or 'geral'} {filtros[0]['id'] if filtros else ''} {busca} p{pg + 1}: {len(cards)}")
+                log(f"  {grp if tema else (cat or 'geral')} {'' if tema else (filtros[0]['id'] if filtros else '')} {busca} p{pg + 1}: {len(cards)}")
                 for c in cards:
                     o = ler_card(c)
                     if o["item_id"] and o["item_id"] not in vistos:
@@ -249,7 +250,7 @@ def coletar(sessao, ua, tag, banco, saida, gerar_links=True, log=print, maximo=N
         escolhidos, por_cat = [], {}
         for n, motivos, o, cat, grp in candidatos:
             chave = grp if tema else cat     # com tema, grp guarda a fonte (ml:MLB… / busca:…)
-            if por_cat.get(chave, 0) >= MAX_POR_CATEGORIA:
+            if por_cat.get(chave, 0) >= (MAX_POR_FONTE_TEMA if tema else MAX_POR_CATEGORIA):
                 continue
             por_cat[chave] = por_cat.get(chave, 0) + 1
             escolhidos.append((n, motivos, o, cat, grp))
