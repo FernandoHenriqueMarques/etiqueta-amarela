@@ -163,8 +163,13 @@ def _brl(v):
     return ("R$ " + f"{v:,.2f}").replace(",", "X").replace(".", ",").replace("X", ".")
 
 
-def mensagem(o, categoria_id, link):
-    linhas = ["🔥 *OFERTA DO DIA* 🔥", "", f"{EMOJI.get(categoria_id, '🛍️')} *{o['titulo']}*", ""]
+def mensagem(o, categoria_id, link, tema=None):
+    """tema (programação da semana): {"nome": "Dia da Casa", "emoji": "🏠"} muda o topo e o emoji."""
+    if tema:
+        emoji = tema.get("emoji") or "🛍️"
+        linhas = [f"{emoji} *{tema.get('nome', '').upper()}* {emoji}", "", f"🔥 *{o['titulo']}*", ""]
+    else:
+        linhas = ["🔥 *OFERTA DO DIA* 🔥", "", f"{EMOJI.get(categoria_id, '🛍️')} *{o['titulo']}*", ""]
     social = [x for x in [f"⭐ {o['estrelas']:g}" if o["estrelas"] else "", o["vendidos_txt"]] if x]
     if social:
         linhas += [" · ".join(social), ""]
@@ -178,16 +183,38 @@ def mensagem(o, categoria_id, link):
     return "\n".join(linhas) + RODAPE
 
 
+# ---------- programação da semana ----------
+GERAIS = [[], [{"id": "best_seller", "value": True}], [{"id": "extra_commission", "value": True}]]
+
+
+def fontes_do_tema(tema):
+    """Tema do dia (config/programacao no Firestore) -> lista de fontes no formato de FONTES.
+
+    Tudo vai para a categoria "geral" (um grupo só); a diversidade é por fonte (categoria do ML
+    ou busca), para o dia não sair com 5 ofertas da mesma categoria do ML.
+    tema: {"categorias": ["MLB1574", ...], "buscas": ["limpeza", ...], "todas": bool}
+    """
+    fontes = [("", f"ml:{c}", [{"id": "category", "value": c}], "") for c in tema.get("categorias") or []]
+    fontes += [("", f"busca:{b}", [], b) for b in tema.get("buscas") or [] if b.strip()]
+    if tema.get("todas") or not fontes:
+        fontes += [("", "geral", f, "") for f in GERAIS]
+    return fontes
+
+
 # ---------- execução ----------
 def coletar(sessao, ua, tag, banco, saida, gerar_links=True, log=print, maximo=None,
-            destino="firestore", dry_run=False):
+            destino="firestore", dry_run=False, tema=None):
+    """tema: o dia da programação da semana (ver fontes_do_tema); sem tema, usa FONTES (um grupo por categoria)."""
     maximo = maximo or MAX_SUGESTOES
     agora = datetime.now()
     em = agora.strftime("%Y-%m-%d %H:%M")
     db = _db(banco)
     vistos = {}
+    fontes = fontes_do_tema(tema) if tema else FONTES
+    if tema:
+        log(f"Tema do dia: {tema.get('nome')} ({len(fontes)} fontes)")
     with Painel(sessao, ua) as p:
-        for cat, grp, filtros, busca in FONTES:
+        for cat, grp, filtros, busca in fontes:
             for pg in range(PAGINAS_POR_FONTE):
                 cards, _ = p.buscar(filtros, offset=pg * 18, busca=busca)
                 log(f"  {cat or 'geral'} {filtros[0]['id'] if filtros else ''} {busca} p{pg + 1}: {len(cards)}")
@@ -195,7 +222,7 @@ def coletar(sessao, ua, tag, banco, saida, gerar_links=True, log=print, maximo=N
                     o = ler_card(c)
                     if o["item_id"] and o["item_id"] not in vistos:
                         c_, g_ = cat, grp
-                        if not cat:
+                        if not cat and not tema:
                             for k, rx in PALAVRAS.items():
                                 if re.search(rx, o["titulo"], re.I):
                                     c_, g_ = k, GRUPO_DA_CATEGORIA[k]
@@ -221,9 +248,10 @@ def coletar(sessao, ua, tag, banco, saida, gerar_links=True, log=print, maximo=N
 
         escolhidos, por_cat = [], {}
         for n, motivos, o, cat, grp in candidatos:
-            if por_cat.get(cat, 0) >= MAX_POR_CATEGORIA:
+            chave = grp if tema else cat     # com tema, grp guarda a fonte (ml:MLB… / busca:…)
+            if por_cat.get(chave, 0) >= MAX_POR_CATEGORIA:
                 continue
-            por_cat[cat] = por_cat.get(cat, 0) + 1
+            por_cat[chave] = por_cat.get(chave, 0) + 1
             escolhidos.append((n, motivos, o, cat, grp))
             if len(escolhidos) >= maximo:
                 break
@@ -240,16 +268,18 @@ def coletar(sessao, ua, tag, banco, saida, gerar_links=True, log=print, maximo=N
         link = link or o["url"]
         of = {
             "id": f"bot-{o['item_id']}", "criado_em": em, "status": "pendente", "decidido_em": "",
-            "origem": "bot", "categoria_id": cat, "grupos": [grp],
+            "origem": "bot", "categoria_id": cat, "grupos": ["g-geral" if tema else grp],
             "produto": o["titulo"], "vendedor": "", "loja_oficial": "", "estrelas": f"{o['estrelas']:g}",
             "vendas": o["vendidos_txt"].replace(" vendidos", ""), "preco_pix": f"{o['preco']}",
             "preco_anterior": f"{o['preco_anterior'] or ''}", "desconto_pct": f"{o['desconto']}",
-            "link": link, "imagem": o["imagem"], "mensagem": mensagem(o, cat, link),
+            "link": link, "imagem": o["imagem"], "mensagem": mensagem(o, cat, link, tema),
             "nota": n, "motivos": motivos, "comissao_pct": o["comissao"],
         }
+        if tema:
+            of["tema"] = {"dia": tema.get("dia", ""), "nome": tema.get("nome", ""), "emoji": tema.get("emoji", "")}
         ofertas.append(of)
         db.execute("INSERT INTO sugestoes VALUES (?,?,?,?,?,?)",
-                   (o["item_id"], em, n, link, cat, json.dumps(of, ensure_ascii=False)))
+                   (o["item_id"], em, n, link, (tema or {}).get("dia") or cat, json.dumps(of, ensure_ascii=False)))
 
     resultado = {"novas": 0, "atualizadas": 0}
     try:

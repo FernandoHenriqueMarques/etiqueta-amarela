@@ -16,7 +16,7 @@ COLECAO = "ofertas"
 LOJA = "mercadolivre"
 # Recapturados a cada coleta (tudo menos status e coletadaEm).
 COLETADOS = ["titulo", "preco", "precoAntigo", "desconto", "link", "imagem", "loja",
-             "categoria", "mensagem", "nota", "motivos"]
+             "categoria", "mensagem", "nota", "motivos", "tema"]
 
 
 def _carregar_env():
@@ -68,6 +68,7 @@ def documento(of):
         "mensagem": of["mensagem"],
         "nota": of["nota"],
         "motivos": of["motivos"],
+        "tema": of.get("tema"),                        # {dia, nome, emoji} da programação da semana, ou None
     }
 
 
@@ -78,6 +79,28 @@ def id_anuncio(of):
 def _resumo(v):
     s = str(v).replace("\n", " ")
     return s if len(s) <= 40 else s[:37] + "…"
+
+
+DIAS = ["seg", "ter", "qua", "qui", "sex", "sab", "dom"]   # datetime.weekday() 0..6
+
+
+def tema_de_hoje(agora=None, log=print):
+    """Lê config/programacao. Devolve o tema do dia ({dia, nome, emoji, categorias, buscas, todas})
+    se a programação estiver ligada, ou None (aí o coletor usa um grupo por categoria, como antes)."""
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    agora = agora or datetime.now(ZoneInfo("America/Fortaleza"))
+    snap = _cliente().collection("config").document("programacao").get()
+    prog = snap.to_dict() if snap.exists else None
+    if not prog or not prog.get("ativa"):
+        return None
+    dia = DIAS[agora.weekday()]
+    tema = dict((prog.get("dias") or {}).get(dia) or {})
+    if not tema:
+        log(f"Programação ligada, mas sem tema para {dia}: busca geral.")
+    tema["dia"] = dia
+    tema.setdefault("nome", "Oferta do dia")
+    return tema
 
 
 def gravar(ofertas, dry_run=False, log=print):

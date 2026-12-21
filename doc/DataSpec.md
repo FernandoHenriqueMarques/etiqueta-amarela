@@ -9,6 +9,17 @@ Datas em `yyyy-MM-dd HH:mm`, horário de Fortaleza (America/Fortaleza). Preços 
 | nome | texto | "Casa" |
 | ordem | inteiro | ordem nas listas |
 
+## config/programacao
+Programação da semana (aba Semana). Qualquer curador aprovado edita (`firestore.rules`).
+| campo | tipo | nota |
+|---|---|---|
+| ativa | bool | ligada = um grupo só, tema por dia; desligada = um grupo por categoria |
+| grupoId | texto | id em `grupos/` que recebe as ofertas |
+| dias | mapa | `seg`..`dom` → `{emoji, nome, descricao, categorias: [MLBxxxx], buscas: [texto], todas: bool}` |
+| atualizadaEm, atualizadaPor | data, texto | e-mail de quem salvou |
+
+`ofertas.tema` = `{dia, nome, emoji}` do dia em que o bot coletou (vazio com a programação desligada).
+
 ## grupos
 | campo | tipo | nota |
 |---|---|---|

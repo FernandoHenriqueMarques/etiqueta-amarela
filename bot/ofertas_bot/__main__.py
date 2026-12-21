@@ -238,9 +238,13 @@ def coletar(sem_links=False, maximo=None, destino="firestore", dry_run=False, av
         sys.exit("Falta a etiqueta de afiliado: data/config.json {\"tag\": \"...\"} ou OFERTAS_TAG.")
     saida = Path(os.environ.get("OFERTAS_SAIDA") or BASE.parent / "bot-ofertas.js")
     aviso = (lambda t: _avisar(t)) if (avisar and not dry_run) else (lambda t: None)
+    tema = None
+    if destino == "firestore":
+        from .firestore import tema_de_hoje
+        tema = tema_de_hoje()          # programação da semana (painel, aba Semana); None = desligada
     try:
         r = _coletar(SESSAO, _ua(), tag, DATA / "ofertas.db", saida, gerar_links=not sem_links,
-                     maximo=maximo, destino=destino, dry_run=dry_run)
+                     maximo=maximo, destino=destino, dry_run=dry_run, tema=tema)
     except SemLogin as e:
         aviso("⚠️ A sessão do Mercado Livre expirou: o bot parou de buscar ofertas. "
               "É preciso fazer o login de novo (bot/README.md, navegador remoto).")
@@ -253,7 +257,7 @@ def coletar(sem_links=False, maximo=None, destino="firestore", dry_run=False, av
         fila = _fila_pendente()
         fila_txt = f"{fila} oferta(s) esperando aprovação" if fila is not None else "Confira a fila"
         if r["novas"]:
-            aviso(f"🛍️ Coleta das {hora}: {r['novas']} oferta(s) nova(s). {fila_txt} no painel:\n{PAINEL}")
+            aviso(f"🛍️ Coleta das {hora}{' (' + tema['nome'] + ')' if tema else ''}: {r['novas']} oferta(s) nova(s). {fila_txt} no painel:\n{PAINEL}")
         else:
             aviso(f"🔎 Coleta das {hora}: nenhuma oferta nova desta vez. {fila_txt} no painel:\n{PAINEL}")
     if destino == "js" and not dry_run:

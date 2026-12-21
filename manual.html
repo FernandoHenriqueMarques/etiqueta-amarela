@@ -79,6 +79,7 @@
       <li><a href="#aprovar">Aprovar ofertas</a></li>
       <li><a href="#quando">Quando publicar</a></li>
       <li><a href="#agendadas">Agendadas e recusadas</a></li>
+      <li><a href="#semana">Programação da semana</a></li>
       <li><a href="#grupos">Grupos e categorias</a></li>
       <li><a href="#criar">Novo grupo</a></li>
       <li><a href="#conta">Conta e sair</a></li>
@@ -90,11 +91,12 @@
 
   <section id="visao">
     <h2>1. Visão geral</h2>
-    <p>O painel é onde vocês decidem quais ofertas vão para os grupos de WhatsApp. Cada <b>categoria</b> (Casa, Tênis, Cosméticos e perfumaria, Geral) tem o seu <b>grupo</b>. O <b>bot</b> procura ofertas no Mercado Livre, dá uma nota para cada uma e coloca as melhores na fila. Vocês aprovam ou recusam, e as aprovadas saem no grupo na hora escolhida.</p>
+    <p>O painel é onde vocês decidem quais ofertas vão para os grupos de WhatsApp. Hoje o teste é com <b>um grupo só</b> e <b>um tema por dia</b> (veja <a href="#semana">Programação da semana</a>); com a programação desligada, cada <b>categoria</b> (Casa, Tênis, Cosméticos e perfumaria, Geral) usa o seu <b>grupo</b>. O <b>bot</b> procura ofertas no Mercado Livre, dá uma nota para cada uma e coloca as melhores na fila. Vocês aprovam ou recusam, e as aprovadas saem no grupo na hora escolhida.</p>
     <p>Tudo o que vocês fazem no painel é salvo na hora e aparece igual para os dois, no celular ou no computador.</p>
-    <p>Na parte de baixo da tela ficam as três abas:</p>
+    <p>Na parte de baixo da tela ficam as quatro abas:</p>
     <ul>
       <li><b>Aprovar:</b> a fila de ofertas esperando decisão. O número vermelho mostra quantas faltam.</li>
+      <li><b>Semana:</b> a programação com um tema por dia (Dia da Casa, Dia da Tecnologia…) e o grupo único que recebe as ofertas.</li>
       <li><b>Grupos:</b> os grupos de cada categoria, os convites e a criação de grupos novos.</li>
       <li><b>Desempenho:</b> os números dos grupos (chegam quando o bot estiver publicando).</li>
     </ul>
@@ -124,7 +126,8 @@
         <p>As ofertas aparecem <b>uma por vez</b>, das mais antigas para as mais novas. A barra e o "1 de 5" no topo mostram onde você está na fila.</p>
         <h3>O que aparece na tela</h3>
         <ul>
-          <li><b>Grupo de destino:</b> o grupo da categoria da oferta (se a categoria ainda não tem grupo pronto, vai para o grupo Geral), a <b>nota</b> que o bot deu e quando ela chegou.</li>
+          <li><b>Tema de hoje:</b> com a programação ligada, o selo amarelo no topo (por exemplo "Hoje: Dia da Casa").</li>
+          <li><b>Grupo de destino:</b> com a programação ligada, o grupo único escolhido na aba Semana; desligada, o grupo da categoria da oferta (sem grupo pronto, vai para o Geral). Mostra também o tema ou a categoria da oferta, a <b>nota</b> que o bot deu e quando ela chegou.</li>
           <li><b>A mensagem:</b> exatamente como vai aparecer no WhatsApp, com a foto e o texto completos.</li>
         </ul>
         <h3>O que você pode fazer</h3>
@@ -162,7 +165,7 @@
           <li>Para <b>agendar</b>, escolha o <b>dia</b> (Hoje ou Amanhã) e o <b>horário</b> (12:00, 18:00, 20:00 ou Outro). O botão azul mostra exatamente o que vai acontecer, por exemplo <span class="botao azul">Agendar para amanhã, 18:00</span>.</li>
         </ul>
         <div class="nota"><b>Por que só hoje ou amanhã:</b> o link de afiliado vence rápido e o preço muda. Oferta boa hoje pode não ser boa daqui a três dias.</div>
-        <p>O painel avisa, sem impedir, quando o grupo <b>já tem outra oferta perto desse horário</b> (menos de 30 minutos). Um horário que já passou não pode ser escolhido.</p>
+        <p>O painel avisa, sem impedir, quando o grupo <b>já tem outra oferta perto desse horário</b> (menos de 30 minutos). Um horário que já passou não pode ser escolhido. Com a programação ligada, também avisa quando o dia escolhido tem <b>outro tema</b> (por exemplo, agendar para terça uma oferta do Dia da Casa).</p>
       </div>
       <figure><img src="img/manual/06-quando-publicar.jpg" alt="Folha Quando publicar no grupo, com Enviar agora e opções de dia e horário" width="390" height="844" loading="lazy"><figcaption>Enviar agora ou agendar.</figcaption></figure>
     </div>
@@ -184,8 +187,36 @@
     </div>
   </section>
 
+  <section id="semana">
+    <h2>6. Programação da semana</h2>
+    <div class="bloco">
+      <div>
+        <p>Na aba <b>Semana</b> fica o cronograma: <b>cada dia tem um tema</b> e todas as ofertas vão para <b>um grupo só</b>. O bot olha o tema do dia a cada coleta e só busca ofertas nas categorias daquele tema. A mensagem já sai com o nome do tema no topo (por exemplo "🏠 DIA DA CASA").</p>
+        <h3>Ligar e escolher o grupo</h3>
+        <ul>
+          <li>A chave <b>Um grupo só, um tema por dia</b> liga e desliga a programação. Desligada, volta o jeito antigo: o bot busca em todas as categorias e cada oferta vai para o grupo da sua categoria.</li>
+          <li><span class="botao">Trocar</span> escolhe o grupo que recebe as ofertas. Só aparecem grupos prontos. Na primeira vez que você ligar, o painel pede o grupo antes.</li>
+        </ul>
+        <h3>Editar um dia</h3>
+        <p>O cartão de hoje vem marcado com <b>HOJE</b>. Toque em <b>Editar</b> no dia e mude:</p>
+        <ul>
+          <li><b>Emoji</b> e <b>nome do tema</b>: aparecem no topo da mensagem e no painel.</li>
+          <li><b>Descrição</b>: só para vocês lembrarem o que entra no dia.</li>
+          <li><b>Categorias do Mercado Livre</b>: onde o bot procura. <b>Todas</b> usa as listas de mais vendidos e de comissão extra (bom para o domingo, "Super Etiqueta").</li>
+          <li><b>Palavras de busca</b> (opcional, até 5, separadas por vírgula): cada uma vira uma busca. Use termos específicos, como "sabão em pó"; termos soltos como "limpeza" trazem coisa de outro tema.</li>
+        </ul>
+        <p>Toque em <span class="botao">Salvar</span>. A próxima coleta do bot já usa a mudança.</p>
+        <div class="nota"><b>Atenção:</b> ofertas que já estão na fila continuam com o tema do dia em que chegaram. Se sobrar oferta de ontem, recuse ou aprove sabendo que o tema mudou.</div>
+      </div>
+      <div class="fotos">
+        <figure><img src="img/manual/12-semana.jpg" alt="Aba Semana com a chave ligada, o grupo único e os cartões dos dias com o dia de hoje marcado" width="390" height="844" loading="lazy"><figcaption>Semana: chave, grupo e um cartão por dia.</figcaption></figure>
+        <figure><img src="img/manual/13-editar-dia.jpg" alt="Folha de edição de um dia com emoji, nome do tema, descrição e categorias do Mercado Livre" width="390" height="844" loading="lazy"><figcaption>Editar um dia.</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
   <section id="grupos">
-    <h2>6. Grupos e categorias</h2>
+    <h2>7. Grupos e categorias</h2>
     <div class="bloco">
       <div>
         <p>Cada <b>categoria</b> tem um <b>grupo de WhatsApp</b>, criado pelo bot. Cada cartão mostra o nome do grupo, a categoria e o estado:</p>
@@ -201,7 +232,7 @@
   </section>
 
   <section id="criar">
-    <h2>7. Novo grupo</h2>
+    <h2>8. Novo grupo</h2>
     <div class="bloco">
       <div>
         <p>Em Grupos, toque em <b>+ Novo grupo</b> no fim da lista.</p>
@@ -218,7 +249,7 @@
   </section>
 
   <section id="conta">
-    <h2>8. Conta e sair</h2>
+    <h2>9. Conta e sair</h2>
     <div class="bloco">
       <div>
         <p>Toque na <b>etiqueta</b> (o nome da tela, no canto de cima) para ver com qual conta você entrou e o seu papel (<b>Administrador</b> ou <b>Moderador</b>).</p>
@@ -230,7 +261,7 @@
   </section>
 
   <section id="desempenho">
-    <h2>9. Desempenho</h2>
+    <h2>10. Desempenho</h2>
     <div class="bloco">
       <div>
         <p>Vai mostrar, para cada grupo, os membros (quem entrou e quem saiu), as ofertas publicadas e, mais pra frente, os cliques nos links.</p>
@@ -241,7 +272,7 @@
   </section>
 
   <section id="duvidas">
-    <h2>10. Dúvidas comuns</h2>
+    <h2>11. Dúvidas comuns</h2>
     <dl>
       <dt>Aprovei sem querer. Como desfaço?</dt>
       <dd>Em Aprovar, abra <b>Agendadas</b> e toque em <b>Voltar para aprovar</b> na oferta. Isso só funciona antes de ela sair no grupo.</dd>
@@ -249,6 +280,10 @@
       <dd>Abra <b>Recusadas</b> e toque em <b>Voltar para aprovar</b>.</dd>
       <dt>O preço mudou depois que aprovei.</dt>
       <dd>Preços do Mercado Livre mudam rápido. Volte a oferta para a fila, corrija em <b>Editar mensagem</b> e aprove de novo. Toda mensagem termina lembrando que preço e estoque podem mudar.</dd>
+      <dt>Quero mudar o tema de um dia.</dt>
+      <dd>Na aba <b>Semana</b>, toque em <b>Editar</b> no dia. Vale a partir da próxima coleta.</dd>
+      <dt>Quero voltar a um grupo por categoria.</dt>
+      <dd>Na aba <b>Semana</b>, desligue a chave <b>Um grupo só, um tema por dia</b>.</dd>
       <dt>Quero mandar a mesma oferta em dois grupos.</dt>
       <dd>Na aprovação, toque em <b>Trocar</b> e marque os dois grupos.</dd>
       <dt>Posso colar o link de uma oferta que eu achei?</dt>
@@ -261,7 +296,7 @@
   </section>
 
   <section id="termos">
-    <h2>11. Termos usados</h2>
+    <h2>12. Termos usados</h2>
     <dl>
       <dt>Oferta</dt><dd>Um produto com preço e link de afiliado, mais a mensagem que vai pro WhatsApp.</dd>
       <dt>Nota</dt><dd>De 0 a 100, o quanto o bot achou a oferta boa (comissão, desconto, avaliação e vendas).</dd>

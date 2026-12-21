@@ -1,7 +1,20 @@
 # FeatureSpecs — Painel Etiqueta Amarela
 
 O painel é feito pro celular, mas também funciona no computador. Tem uma barra inferior com
-3 abas: **Aprovar · Grupos · Desempenho**.
+4 abas: **Aprovar · Semana · Grupos · Desempenho**.
+
+## 0. Semana (programação: um grupo só, um tema por dia) — teste desde 2026-12-21
+- Chave "Um grupo só, um tema por dia" (liga/desliga) + **grupo único** que recebe todas as ofertas
+  (só grupos prontos; ligar sem grupo escolhido abre a escolha primeiro).
+- 7 cartões (SEG..DOM), o de hoje marcado. Cada dia: emoji, nome do tema, descrição,
+  **categorias do Mercado Livre** (lista fixa de categorias de topo, `MLBxxxx`), opção **Todas**
+  (listas de mais vendidos e comissão extra) e até 5 **palavras de busca**.
+- Padrão (arte do grupo): SEG Casa · TER Tecnologia · QUA Economia · QUI Autocuidado · SEX Estilo ·
+  SÁB Esporte e Lazer · DOM Super Etiqueta (todas).
+- O bot lê o tema do dia (America/Fortaleza) a cada coleta; a mensagem sai com "EMOJI *TEMA* EMOJI" no topo.
+- Aprovar mostra "Hoje: <tema>" no topo e o tema da oferta no destino; com a programação ligada o
+  destino padrão é o grupo único ("Trocar" continua valendo). Agendar para um dia de outro tema gera aviso.
+- Desligada: volta o comportamento de um grupo por categoria.
 
 ## 1. Aprovar
 - Fila de ofertas `pendente`, **uma por vez**, mais antigas primeiro. Mostra "1 de N" e uma

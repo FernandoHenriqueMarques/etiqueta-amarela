@@ -68,3 +68,12 @@ como ponto de partida, não como verdade.
    importação do relatório.
 6. Aviso de "sessão expirou" por WhatsApp para o dono da conta: **confirmar com os sócios antes**
    (tipo novo de notificação automática).
+
+## Programação da semana (desde 2026-12-21)
+Com `config/programacao.ativa = true`, cada coleta lê o tema do dia (`firestore.tema_de_hoje`) e
+troca as `FONTES` fixas por `coletor.fontes_do_tema`: uma fonte por categoria do ML marcada, uma por
+palavra de busca, e as listas gerais (sem filtro, mais vendidos, comissão extra) quando "Todas" ou
+nada marcado. Tudo vai para a categoria `geral`; o limite `MAX_POR_CATEGORIA` passa a valer por fonte.
+A mensagem ganha o topo "EMOJI *TEMA* EMOJI" e a oferta guarda `tema = {dia, nome, emoji}`.
+Busca solta é ruidosa ("supermercado" trouxe brinquedo, "limpeza" trouxe sabonete facial): usar termos
+específicos ("sabão em pó"). Alimentos e bebidas (MLB1403) tem poucos produtos no hub (~9).

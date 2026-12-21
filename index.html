@@ -147,6 +147,32 @@
   .convite { display: flex; align-items: center; gap: 8px; background: #F3F5F8; border-radius: 10px; padding: 4px 4px 4px 12px; }
   .convite span { flex: 1 1 auto; min-width: 0; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .convite button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 8px; background: #15233B; color: #FFD21F; font-size: 14px; font-weight: 750; flex: none; }
+  /* Semana */
+  .liga { background: var(--cartao); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+  .liga-topo { display: flex; align-items: center; gap: 12px; }
+  .liga-topo .txt { flex: 1 1 auto; min-width: 0; }
+  .liga-topo .t1 { font-weight: 750; font-size: 16px; }
+  .chave { flex: none; width: 52px; height: 32px; border-radius: 16px; border: 0; background: #C3C9D2; position: relative; padding: 0; }
+  .chave::after { content: ""; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; transition: left .15s; box-shadow: 0 1px 2px rgba(0,0,0,.25); }
+  .chave[aria-checked="true"] { background: var(--verde); }
+  .chave[aria-checked="true"]::after { left: 23px; }
+  .dia { background: var(--cartao); border-radius: 14px; display: flex; align-items: stretch; overflow: hidden; border: 2px solid transparent; }
+  .dia.hoje { border-color: var(--tinta); }
+  .dia-sigla { flex: none; width: 64px; background: var(--amarelo); color: #15233B; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    font-size: 19px; font-weight: 900; font-stretch: 75%; font-variation-settings: "wdth" 75; }
+  .dia-sigla small { font-size: 10.5px; font-weight: 800; letter-spacing: .04em; background: #15233B; color: #FFD21F; border-radius: 4px; padding: 1px 5px; }
+  .dia-corpo { flex: 1 1 auto; min-width: 0; padding: 10px 6px 10px 12px; }
+  .dia-nome { font-weight: 800; font-size: 16px; }
+  .dia-desc { font-size: 13.5px; color: var(--suave); margin-top: 2px; }
+  .dia-fontes { font-size: 12.5px; color: var(--suave); margin-top: 6px; }
+  .dia .link-btn { align-self: center; padding: 10px 14px; flex: none; }
+  .tema-hoje { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; background: #15233B; color: #FFD21F; border-radius: 999px; padding: 5px 12px; font-size: 13.5px; font-weight: 700; }
+  .chip.peq { min-height: 40px; padding: 0 12px; font-size: 14px; }
+  .campo textarea { min-height: 72px; border: 1.5px solid var(--linha); border-radius: 12px; padding: 10px 14px; font-size: 16px; background: var(--cartao); width: 100%; resize: vertical; }
+  .campo textarea:focus { border-color: var(--tinta); outline: none; box-shadow: 0 0 0 3px rgba(29,95,209,.25); }
+  .linha-campos { display: flex; gap: 10px; }
+  .linha-campos .campo:first-child { width: 84px; flex: none; }
+  .linha-campos .campo:last-child { flex: 1 1 auto; min-width: 0; }
   .btn-tentar { align-self: flex-start; min-height: 44px; padding: 0 16px; border: 0; border-radius: 10px; background: var(--cartao); color: var(--tinta); box-shadow: inset 0 0 0 2px var(--tinta); font-size: 14px; font-weight: 750; }
 
   /* Folha (sobe de baixo) e menu da conta */
@@ -187,6 +213,7 @@
 </div>
 <nav class="abas" id="nav" aria-label="Seções do painel" hidden><div id="abas">
   <button data-aba="aprovar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Aprovar<span class="n" id="n-aprovar" hidden></span></button>
+  <button data-aba="semana"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Semana</button>
   <button data-aba="grupos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.4 3-5 6-5s5.4 1.6 6 5"/><path d="M16 5.2a3 3 0 0 1 0 5.6M18 14.4c1.7.7 2.7 2.2 3 4.6"/></svg>Grupos</button>
   <button data-aba="desempenho"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>Desempenho</button>
 </div></nav>
@@ -197,7 +224,7 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithPopup, signInWithCredential, GoogleAuthProvider, signOut, connectAuthEmulator }
   from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
-import { getFirestore, connectFirestoreEmulator, collection, doc, getDoc, onSnapshot, query, where, writeBatch, updateDoc, addDoc, serverTimestamp, Timestamp }
+import { getFirestore, connectFirestoreEmulator, collection, doc, getDoc, onSnapshot, query, where, writeBatch, updateDoc, addDoc, setDoc, serverTimestamp, Timestamp }
   from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 
 // Configuração do app web "Painel" (pública por natureza; quem protege os dados são as regras do Firestore).
@@ -222,13 +249,35 @@ if (EMULADOR) {
 
 const $ = (id) => document.getElementById(id);
 const CATEGORIAS = [{ id: 'casa', nome: 'Casa' }, { id: 'tenis', nome: 'Tênis' }, { id: 'perfumes', nome: 'Cosméticos e perfumaria' }, { id: 'geral', nome: 'Geral' }];
+// Programação da semana: um grupo só, com um tema por dia (config/programacao no Firestore).
+// O bot lê o tema do dia e busca ofertas nas categorias do Mercado Livre escolhidas aqui.
+const CATEGORIAS_ML = [
+  ['MLB1574', 'Casa, móveis e decoração'], ['MLB5726', 'Eletrodomésticos'], ['MLB263532', 'Ferramentas'], ['MLB1500', 'Construção'],
+  ['MLB1051', 'Celulares'], ['MLB1648', 'Informática'], ['MLB1000', 'Eletrônicos, áudio e vídeo'], ['MLB1144', 'Games'], ['MLB1039', 'Câmeras'],
+  ['MLB1403', 'Alimentos e bebidas'], ['MLB1246', 'Beleza e cuidado pessoal'], ['MLB264586', 'Saúde'],
+  ['MLB1430', 'Calçados, roupas e bolsas'], ['MLB3937', 'Joias e relógios'],
+  ['MLB1276', 'Esportes e fitness'], ['MLB1132', 'Brinquedos'], ['MLB1384', 'Bebês'], ['MLB1071', 'Pet'], ['MLB5672', 'Acessórios para veículos']
+];
+const DIAS = [['seg', 'SEG', 'Segunda'], ['ter', 'TER', 'Terça'], ['qua', 'QUA', 'Quarta'], ['qui', 'QUI', 'Quinta'], ['sex', 'SEX', 'Sexta'], ['sab', 'SÁB', 'Sábado'], ['dom', 'DOM', 'Domingo']];
+const PROGRAMA_PADRAO = {
+  ativa: false, grupoId: '',
+  dias: {
+    seg: { emoji: '🏠', nome: 'Dia da Casa', descricao: 'Utilidades, organização, decoração, móveis e eletrodomésticos.', categorias: ['MLB1574', 'MLB5726'], buscas: [], todas: false },
+    ter: { emoji: '💻', nome: 'Dia da Tecnologia', descricao: 'Celulares, computadores, acessórios, eletrônicos e games.', categorias: ['MLB1051', 'MLB1648', 'MLB1000', 'MLB1144'], buscas: [], todas: false },
+    qua: { emoji: '🛒', nome: 'Dia da Economia', descricao: 'Alimentos, bebidas, limpeza e itens de supermercado.', categorias: ['MLB1403'], buscas: ['sabão em pó', 'papel higiênico', 'amaciante'], todas: false },
+    qui: { emoji: '🧴', nome: 'Dia do Autocuidado', descricao: 'Beleza, perfumaria, higiene pessoal e cuidados pessoais.', categorias: ['MLB1246'], buscas: ['perfume'], todas: false },
+    sex: { emoji: '👟', nome: 'Dia do Estilo', descricao: 'Roupas, calçados, relógios e acessórios.', categorias: ['MLB1430', 'MLB3937'], buscas: [], todas: false },
+    sab: { emoji: '⚽', nome: 'Dia do Esporte e Lazer', descricao: 'Produtos fitness, artigos esportivos, brinquedos, camping e lazer.', categorias: ['MLB1276', 'MLB1132'], buscas: ['camping'], todas: false },
+    dom: { emoji: '🏷️', nome: 'Super Etiqueta', descricao: 'As melhores ofertas de todas as categorias e oportunidades imperdíveis.', categorias: [], buscas: [], todas: true }
+  }
+};
 const PAPEL = { admin: 'Administrador', moderador: 'Moderador' };
 const LOGO = '<svg width="28" height="28" viewBox="0 0 34 34" aria-hidden="true"><g transform="rotate(-12 17 17)"><path d="M10 7h17a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H10l-6-10z" fill="#15233B"/><circle cx="10.5" cy="17" r="2.3" fill="#FFD21F"/></g></svg>';
 
 const estado = {
   usuario: null, papel: '',
-  ofertas: [], mensagens: [], grupos: [], carregou: { ofertas: false, mensagens: false, grupos: false },
-  aba: ['aprovar', 'grupos', 'desempenho'].indexOf(ler('ea_aba', 'aprovar')) >= 0 ? ler('ea_aba', 'aprovar') : 'aprovar',
+  ofertas: [], mensagens: [], grupos: [], prog: null, carregou: { ofertas: false, mensagens: false, grupos: false, prog: false },
+  aba: ['aprovar', 'semana', 'grupos', 'desempenho'].indexOf(ler('ea_aba', 'aprovar')) >= 0 ? ler('ea_aba', 'aprovar') : 'aprovar',
   filtroAprovar: 'pendente', indice: 0, editando: false,
   escolha: {},            // grupos escolhidos em "Trocar", por oferta (só nesta sessão)
   folhaClique: null
@@ -255,6 +304,14 @@ function ms(v) { const d = data(v); return d ? d.getTime() : Infinity; }
 function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('show'), 2800); }
 function falhou(e) { console.error(e); toast(e && e.code === 'permission-denied' ? 'Sem permissão para isso.' : 'Não deu certo. Tente de novo.'); }
 function iniciais(nome) { return ((nome || '').replace(/^Etiqueta Amarela\s*/i, '').slice(0, 1) || 'E').toUpperCase(); }
+function programa() {   // a programação salva, completada com o padrão no que faltar
+  const p = estado.prog || {}, d = p.dias || {};
+  const dias = {}; DIAS.forEach((x) => { dias[x[0]] = Object.assign({}, PROGRAMA_PADRAO.dias[x[0]], d[x[0]] || {}); });
+  return { ativa: !!p.ativa, grupoId: p.grupoId || '', dias: dias, existe: !!estado.prog };
+}
+function diaDe(d) { return DIAS[(d.getDay() + 6) % 7][0]; }       // Date -> 'seg'..'dom'
+function temaDe(d) { const p = programa(); return p.ativa ? Object.assign({ dia: diaDe(d) }, p.dias[diaDe(d)]) : null; }
+function nomeML(id) { const c = CATEGORIAS_ML.find((x) => x[0] === id); return c ? c[1] : id; }
 function nomeCategoria(id) { const c = CATEGORIAS.find((x) => x.id === (id || 'geral')); return c ? c.nome : id; }
 
 function whatsapp(texto) {
@@ -280,6 +337,8 @@ const grupo = (id) => estado.grupos.find((g) => g.id === id);
 const prontos = () => estado.grupos.filter((g) => g.status === 'pronto');
 function gruposDa(o) {
   if (estado.escolha[o.id]) return estado.escolha[o.id].map(grupo).filter((g) => g && g.status === 'pronto');
+  const p = programa(), unico = p.ativa && grupo(p.grupoId);
+  if (unico && unico.status === 'pronto') return [unico];          // programação ligada: tudo vai para o grupo único
   const cat = o.categoria || 'geral';
   const g = prontos().find((x) => x.categoria === cat) || prontos().find((x) => x.categoria === 'geral');
   return g ? [g] : [];
@@ -296,6 +355,9 @@ function ouvir() {
   }, erro));
   desligar.push(onSnapshot(collection(db, 'grupos'), (s) => {
     estado.grupos = s.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (a.nome || '').localeCompare(b.nome || '')); estado.carregou.grupos = true; render();
+  }, erro));
+  desligar.push(onSnapshot(doc(db, 'config', 'programacao'), (s) => {
+    estado.prog = s.exists() ? s.data() : null; estado.carregou.prog = true; render();
   }, erro));
 }
 
@@ -336,7 +398,7 @@ async function entrar() {
 onAuthStateChanged(auth, async (u) => {
   desligar.forEach((f) => f()); desligar = [];
   estado.usuario = u; estado.papel = ''; estado.ofertas = []; estado.mensagens = []; estado.grupos = [];
-  estado.carregou = { ofertas: false, mensagens: false, grupos: false };
+  estado.prog = null; estado.carregou = { ofertas: false, mensagens: false, grupos: false, prog: false };
   if (!u) { if (EMULADOR && params.get('como') && !entrar._feito) { entrar._feito = true; return entrar(); } return telaEntrar(); }
   if (!u.emailVerified) return telaSemAcesso(u.email || '');
   try {
@@ -367,7 +429,9 @@ function menuConta() {
 // ---------- Aprovar ----------
 function telaAprovar() {
   const p = pendentes(), ag = agendadas(), rc = recusadas();
-  const sub = '<div class="sub">' + [['pendente', 'Para aprovar (' + p.length + ')'], ['agendadas', 'Agendadas (' + ag.length + ')'], ['recusadas', 'Recusadas (' + rc.length + ')']].map((s) =>
+  const th = temaDe(new Date());
+  const hoje = th ? '<div class="tema-hoje">' + esc((th.emoji ? th.emoji + ' ' : '') + 'Hoje: ' + th.nome) + '</div>' : '';
+  const sub = hoje + '<div class="sub">' + [['pendente', 'Para aprovar (' + p.length + ')'], ['agendadas', 'Agendadas (' + ag.length + ')'], ['recusadas', 'Recusadas (' + rc.length + ')']].map((s) =>
     '<button data-filtro="' + s[0] + '" class="' + (estado.filtroAprovar === s[0] ? 'on' : '') + '" aria-pressed="' + (estado.filtroAprovar === s[0]) + '">' + esc(s[1]) + '</button>').join('') + '</div>';
 
   if (!estado.carregou.ofertas) { $('topo').innerHTML = cabecalho('Aprovar', '', sub); $('main').innerHTML = '<div class="vazio">Carregando ofertas…</div>'; return; }
@@ -403,7 +467,7 @@ function telaAprovar() {
   const gs = gruposDa(o), g0 = gs[0];
   const destino = '<div class="destino"><span class="avatar" aria-hidden="true">' + esc(iniciais(g0 ? g0.nome : '')) + '</span><div class="info">' +
     '<div class="nome">' + (g0 ? esc(g0.nome) : 'Sem grupo pronto') + (gs.length > 1 ? ' + ' + (gs.length - 1) + (gs.length > 2 ? ' grupos' : ' grupo') : '') + '</div>' +
-    '<div class="det">Categoria ' + esc(nomeCategoria(o.categoria)) + (o.nota != null ? ' · nota ' + esc(o.nota) : '') + ' · chegou ' + esc(quando(o.coletadaEm)) + '</div></div>' +
+    '<div class="det">' + (o.tema && o.tema.nome ? esc(o.tema.nome) : 'Categoria ' + esc(nomeCategoria(o.categoria))) + (o.nota != null ? ' · nota ' + esc(o.nota) : '') + ' · chegou ' + esc(quando(o.coletadaEm)) + '</div></div>' +
     '<button class="link-btn" data-act="trocar">Trocar</button></div>';
 
   const img = safeUrl(o.imagem);
@@ -442,6 +506,8 @@ function folhaAgendar(o) {
   function avisos(q) {
     const a = []; if (!q) return a;
     if (q.getTime() < Date.now()) a.push({ bloqueia: true, t: 'Esse horário já passou. Escolha um mais tarde.' });
+    const tq = temaDe(q);
+    if (tq && o.tema && o.tema.dia && o.tema.dia !== tq.dia) a.push({ t: 'Nesse dia o tema é ' + tq.nome + '; esta oferta é do ' + (o.tema.nome || 'outro tema') + '.' });
     gs.forEach((g) => {
       if (estado.mensagens.some((m) => m.grupoId === g.id && Math.abs(ms(m.agendadaPara) - q.getTime()) < 30 * 60000)) a.push({ t: g.nome + ': já tem oferta perto desse horário.' });
     });
@@ -500,6 +566,87 @@ function abrirFolha(html) {
   if (!jaAberta) { const h = $('folha').querySelector('h2'); if (h) { h.tabIndex = -1; h.focus(); } }
 }
 function fecharFolha() { $('folha').innerHTML = ''; estado.folhaClique = null; }
+
+// ---------- Semana ----------
+function telaSemana() {
+  $('topo').innerHTML = cabecalho('Programação da semana');
+  if (!estado.carregou.prog || !estado.carregou.grupos) { $('main').innerHTML = '<div class="vazio">Carregando programação…</div>'; return; }
+  const p = programa(), g = grupo(p.grupoId), hoje = diaDe(new Date());
+  const destino = g ? esc(g.nome) + (g.status === 'pronto' ? '' : ' (ainda não está pronto)') : 'nenhum grupo escolhido';
+  const liga = '<section class="liga"><div class="liga-topo"><div class="txt"><div class="t1">Um grupo só, um tema por dia</div>' +
+    '<p class="ajuda">' + (p.ativa ? 'Ligada: o bot busca ofertas do tema do dia e elas saem em <b>' + destino + '</b>.' : 'Desligada: o bot busca em todas as categorias e cada oferta vai para o grupo da sua categoria.') + '</p></div>' +
+    '<button class="chave" role="switch" aria-checked="' + p.ativa + '" aria-label="Programação da semana" data-act="prog-ligar"></button></div>' +
+    '<div class="convite"><span>Grupo: ' + (g ? esc(g.nome) : 'escolha o grupo') + '</span><button data-act="prog-grupo">Trocar</button></div></section>';
+  const dias = DIAS.map((x) => {
+    const d = p.dias[x[0]];
+    const fontes = d.todas ? ['Todas as categorias (mais vendidos e comissão extra)'] : [];
+    const lista = fontes.concat((d.categorias || []).map(nomeML), (d.buscas || []).map((b) => '"' + b + '"'));
+    return '<article class="dia' + (x[0] === hoje ? ' hoje' : '') + '"><div class="dia-sigla">' + esc(x[1]) + (x[0] === hoje ? '<small>HOJE</small>' : '') + '</div>' +
+      '<div class="dia-corpo"><div class="dia-nome">' + esc((d.emoji ? d.emoji + ' ' : '') + d.nome) + '</div><div class="dia-desc">' + esc(d.descricao) + '</div>' +
+      '<div class="dia-fontes">Bot busca em: ' + esc(lista.join(' · ') || 'nada escolhido (vira busca geral)') + '</div></div>' +
+      '<button class="link-btn" data-act="prog-dia" data-id="' + x[0] + '" aria-label="Editar ' + esc(x[2]) + '">Editar</button></article>';
+  }).join('');
+  $('main').innerHTML = '<div class="conteudo">' + liga + dias +
+    '<p class="ajuda">O bot olha o tema do dia em cada coleta. A mensagem da oferta já sai com o nome do tema no topo.</p></div>';
+}
+async function salvarPrograma(campos, msg) {
+  const u = estado.usuario;
+  const dados = Object.assign({}, campos);
+  if (!programa().existe) {   // primeira gravação: guarda a semana inteira (padrão + o que mudou)
+    dados.dias = Object.assign({}, PROGRAMA_PADRAO.dias, campos.dias || {});
+    if (!('ativa' in dados)) dados.ativa = false;
+  }
+  try {
+    await setDoc(doc(db, 'config', 'programacao'), Object.assign(dados, { atualizadaEm: serverTimestamp(), atualizadaPor: u.email }), { merge: true });
+    toast(msg);
+  } catch (e) { falhou(e); }
+}
+function folhaGrupoUnico() {
+  const p = programa(), ps = prontos();
+  let sel = p.grupoId || ((ps.find((g) => g.categoria === 'geral') || ps[0] || {}).id || '');
+  function desenhar() {
+    abrirFolha('<span class="alca"></span><div><h2 id="folha-titulo">Grupo que recebe as ofertas</h2><p class="ajuda" style="margin-top:6px">Com a programação ligada, toda oferta aprovada sai neste grupo. Dá para mudar uma oferta específica em "Trocar", na aprovação.</p></div>' +
+      (ps.length ? '<div class="chips">' + ps.map((g) => '<button class="chip' + (sel === g.id ? ' on' : '') + '" aria-pressed="' + (sel === g.id) + '" data-g="' + esc(g.id) + '">' + esc(g.nome) + '</button>').join('') + '</div>'
+        : '<p class="ajuda">Ainda não há grupo pronto. Crie um em Grupos.</p>') +
+      '<div class="linha-btns"><button class="btn btn-neutro" data-f="cancelar">Cancelar</button>' + (ps.length ? '<button class="btn btn-cheio" style="flex:1.6 1 0;width:auto" data-f="salvar">Salvar</button>' : '') + '</div>');
+  }
+  estado.folhaClique = (b) => {
+    if (b.hasAttribute('data-g')) { sel = b.getAttribute('data-g'); return desenhar(); }
+    if (b.getAttribute('data-f') === 'cancelar') return fecharFolha();
+    if (b.getAttribute('data-f') === 'salvar' && sel) { fecharFolha(); salvarPrograma({ grupoId: sel }, 'Grupo salvo'); }
+  };
+  desenhar();
+}
+function folhaDia(id) {
+  const x = DIAS.find((d) => d[0] === id), orig = programa().dias[id];
+  const f = { emoji: orig.emoji || '', nome: orig.nome || '', descricao: orig.descricao || '', categorias: (orig.categorias || []).slice(), buscas: (orig.buscas || []).join(', '), todas: !!orig.todas };
+  function desenhar(erro) {
+    abrirFolha('<span class="alca"></span><div><h2 id="folha-titulo">' + esc(x[2]) + '</h2><p class="ajuda" style="margin-top:6px">O bot busca ofertas nas categorias marcadas e nas palavras de busca.</p></div>' +
+      '<div class="linha-campos"><div class="campo"><label for="d-emoji">Emoji</label><input type="text" id="d-emoji" maxlength="8" autocomplete="off" value="' + esc(f.emoji) + '"></div>' +
+      '<div class="campo"><label for="d-nome">Nome do tema</label><input type="text" id="d-nome" maxlength="40" autocomplete="off" value="' + esc(f.nome) + '"></div></div>' +
+      '<div class="campo"><label for="d-desc">Descrição</label><textarea id="d-desc" maxlength="200">' + esc(f.descricao) + '</textarea></div>' +
+      '<div class="campo"><span class="rotulo">Categorias do Mercado Livre</span><div class="chips">' +
+        '<button class="chip peq' + (f.todas ? ' on' : '') + '" aria-pressed="' + f.todas + '" data-todas="1">Todas (mais vendidos e comissão extra)</button>' +
+        CATEGORIAS_ML.map((c) => { const on = f.categorias.indexOf(c[0]) >= 0; return '<button class="chip peq' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-ml="' + c[0] + '">' + esc(c[1]) + '</button>'; }).join('') +
+      '</div></div>' +
+      '<div class="campo"><label for="d-buscas">Palavras de busca (opcional)</label><input type="text" id="d-buscas" maxlength="200" autocomplete="off" value="' + esc(f.buscas) + '" placeholder="ex.: limpeza, perfume"><p class="ajuda">Separe por vírgula. Cada palavra vira uma busca no Mercado Livre.</p></div>' +
+      (erro ? '<p class="ajuda erro">' + esc(erro) + '</p>' : '') +
+      '<div class="linha-btns"><button class="btn btn-neutro" data-f="cancelar">Cancelar</button><button class="btn btn-cheio" style="flex:1.6 1 0;width:auto" data-f="salvar">Salvar ' + esc(x[2].toLowerCase()) + '</button></div>');
+    [['d-emoji', 'emoji'], ['d-nome', 'nome'], ['d-desc', 'descricao'], ['d-buscas', 'buscas']].forEach((c) => $(c[0]).addEventListener('input', (e) => { f[c[1]] = e.target.value; }));
+  }
+  estado.folhaClique = (b) => {
+    if (b.hasAttribute('data-todas')) { f.todas = !f.todas; return desenhar(); }
+    if (b.hasAttribute('data-ml')) { const c = b.getAttribute('data-ml'), i = f.categorias.indexOf(c); if (i >= 0) f.categorias.splice(i, 1); else f.categorias.push(c); return desenhar(); }
+    if (b.getAttribute('data-f') === 'cancelar') return fecharFolha();
+    if (b.getAttribute('data-f') !== 'salvar') return;
+    const buscas = f.buscas.split(',').map((t) => t.trim()).filter(Boolean).slice(0, 5);
+    if (!f.nome.trim()) return desenhar('Informe o nome do tema.');
+    if (!f.todas && !f.categorias.length && !buscas.length) return desenhar('Marque pelo menos uma categoria, "Todas" ou uma palavra de busca.');
+    const dias = {}; dias[id] = { emoji: f.emoji.trim(), nome: f.nome.trim(), descricao: f.descricao.trim(), categorias: f.categorias, buscas: buscas, todas: f.todas };
+    fecharFolha(); salvarPrograma({ dias: dias }, x[2] + ' salva');
+  };
+  desenhar();
+}
 
 // ---------- Grupos ----------
 const ESTADO_GRUPO = { pronto: ['pronto', 'Pronto'], criar: ['criar', 'Criando…'], erro: ['erro', 'Erro'] };
@@ -572,7 +719,7 @@ function render() {
     const on = b.getAttribute('data-aba') === estado.aba; b.classList.toggle('on', on);
     if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
-  ({ aprovar: telaAprovar, grupos: telaGrupos, desempenho: telaDesempenho }[estado.aba] || telaAprovar)();
+  ({ aprovar: telaAprovar, semana: telaSemana, grupos: telaGrupos, desempenho: telaDesempenho }[estado.aba] || telaAprovar)();
 }
 
 $('abas').addEventListener('click', (e) => { const b = e.target.closest('button[data-aba]'); if (b) irPara(b.getAttribute('data-aba')); });
@@ -617,6 +764,14 @@ document.addEventListener('click', async (e) => {
       case 'tentar':
         await updateDoc(doc(db, 'grupos', b.getAttribute('data-id')), { status: 'criar', erro: '' }); toast('Pedido enviado de novo'); break;
       case 'novo-grupo': folhaNovoGrupo(); break;
+      case 'prog-dia': folhaDia(b.getAttribute('data-id')); break;
+      case 'prog-grupo': folhaGrupoUnico(); break;
+      case 'prog-ligar': {
+        const p = programa();
+        if (!p.ativa && (grupo(p.grupoId) || {}).status !== 'pronto') { toast('Escolha primeiro o grupo que recebe as ofertas'); folhaGrupoUnico(); break; }
+        await salvarPrograma({ ativa: !p.ativa }, p.ativa ? 'Programação desligada' : 'Programação ligada');
+        break;
+      }
     }
   } catch (err) { falhou(err); }
 });

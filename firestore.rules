@@ -35,6 +35,12 @@ service cloud.firestore {
       allow read:  if aprovado();
       allow write: if admin();
     }
+    // Programação da semana (aba Semana): qualquer curador aprovado edita.
+    match /config/programacao {
+      allow write: if aprovado()
+        && request.resource.data.keys().hasOnly(['ativa', 'grupoId', 'dias', 'atualizadaEm', 'atualizadaPor'])
+        && request.resource.data.atualizadaPor == request.auth.token.email;
+    }
 
     match /aprovados/{email} {
       allow read:  if logado() && (request.auth.token.email == email || admin());
