@@ -26,7 +26,7 @@ Instalado em `~/etiqueta-amarela/bot` (venv próprio). Chave do Firebase em
 - `etiqueta-bot.service` (sempre ligado): `ofertas_bot servidor` — a cada minuto publica a
   próxima mensagem aprovada (no máximo 1 por minuto; mais de 2 h de atraso vira `expirada`) e
   cria os grupos pedidos no painel (só o bot, "somente admins", convite gravado no grupo).
-- `etiqueta-coleta.timer`: de hora em hora, 8h–18h, `coletar --max 5 --avisar`.
+- `etiqueta-coleta.timer`: de hora em hora, 8h–18h, `coletar --max 10 --avisar`.
 - Avisos: grupo **Etiqueta Amarela · Admin** (criado pelo serviço; convite vai no privado do
   Fernando). Se o problema for o próprio WhatsApp, aviso pelo Telegram (no máximo 1 por hora).
 - Testar sem mexer em nada: `.venv/bin/python -m ofertas_bot servidor --uma-vez --dry-run`.
