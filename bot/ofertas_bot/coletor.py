@@ -9,6 +9,7 @@ import json
 import math
 import re
 import sqlite3
+import unicodedata
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -26,10 +27,12 @@ FONTES = [
     ("", "g-geral", [{"id": "extra_commission", "value": True}], ""),
 ]
 PAGINAS_POR_FONTE = 2          # 18 produtos por página
-MAX_SUGESTOES = 10
+MAX_SUGESTOES = 5
 MAX_POR_CATEGORIA = 4
 MAX_POR_FONTE_TEMA = 2         # programação da semana: mínimo por fonte; sobe para dividir o máximo igualmente entre as fontes
-NAO_REPETIR_DIAS = 7
+NAO_REPETIR_DIAS = 7           # mesmo anúncio (item_id)
+NAO_REPETIR_PRODUTO_HORAS = 24 # mesmo produto em outro anúncio: título parecido ou mesma foto
+TITULO_PARECIDO = 0.75         # palavras em comum / total; pega 128GB x 256GB, deixa passar masculino x feminino
 
 # Filtros mínimos
 MIN_ESTRELAS = 4.3
@@ -140,6 +143,24 @@ def passa_filtros(o):
             and o["estrelas"] >= MIN_ESTRELAS and o["desconto"] >= MIN_DESCONTO)
 
 
+# ---------- produto repetido ----------
+IGNORAR = {"de", "da", "do", "para", "com", "e", "em", "a", "o", "por", "sem", "kit"}
+
+
+def _palavras(titulo):
+    s = unicodedata.normalize("NFD", (titulo or "").lower())
+    s = "".join(c for c in s if not unicodedata.combining(c))
+    return set(re.findall(r"[a-z0-9]+", s)) - IGNORAR
+
+
+def mesmo_produto(a, b):
+    """a, b: (título, imagem). Mesma foto ou títulos quase iguais = mesmo produto."""
+    if a[1] and a[1] == b[1]:
+        return True
+    x, y = _palavras(a[0]), _palavras(b[0])
+    return bool(x and y) and len(x & y) / len(x | y) >= TITULO_PARECIDO
+
+
 # ---------- banco ----------
 def _db(caminho):
     db = sqlite3.connect(caminho)
@@ -241,9 +262,15 @@ def coletar(sessao, ua, tag, banco, saida, gerar_links=True, log=print, maximo=N
 
         limite = (agora - timedelta(days=NAO_REPETIR_DIAS)).strftime("%Y-%m-%d %H:%M")
         recentes = {r[0] for r in db.execute("SELECT item_id FROM sugestoes WHERE em >= ?", (limite,))}
-        candidatos = []
+        limite_prod = (agora - timedelta(hours=NAO_REPETIR_PRODUTO_HORAS)).strftime("%Y-%m-%d %H:%M")
+        sugeridos = [(d.get("produto"), d.get("imagem")) for d in
+                     (json.loads(r[0]) for r in db.execute("SELECT dados FROM sugestoes WHERE em >= ?", (limite_prod,)))]
+        candidatos, ja_sugeridos = [], 0
         for o, cat, grp in vistos.values():
-            if not passa_filtros(o) or o["item_id"] in recentes:
+            if not passa_filtros(o):
+                continue
+            if o["item_id"] in recentes or any(mesmo_produto((o["titulo"], o["imagem"]), s) for s in sugeridos):
+                ja_sugeridos += 1
                 continue
             n, motivos = nota(o, _media_30d(db, o["item_id"], agora))
             candidatos.append((n, motivos, o, cat, grp))
@@ -254,11 +281,13 @@ def coletar(sessao, ua, tag, banco, saida, gerar_links=True, log=print, maximo=N
             chave = grp if tema else cat     # com tema, grp guarda a fonte (ml:MLB… / busca:…)
             if por_cat.get(chave, 0) >= (por_fonte if tema else MAX_POR_CATEGORIA):
                 continue
+            if any(mesmo_produto((o["titulo"], o["imagem"]), (e[2]["titulo"], e[2]["imagem"])) for e in escolhidos):
+                continue                     # dois anúncios do mesmo produto na mesma rodada: fica o de maior nota
             por_cat[chave] = por_cat.get(chave, 0) + 1
             escolhidos.append((n, motivos, o, cat, grp))
             if len(escolhidos) >= maximo:
                 break
-        log(f"{len(vistos)} produtos lidos, {len(candidatos)} passaram nos filtros, {len(escolhidos)} escolhidos")
+        log(f"{len(vistos)} produtos lidos, {ja_sugeridos} já sugeridos, {len(candidatos)} passaram nos filtros, {len(escolhidos)} escolhidos")
 
         links = p.gerar_links([e[2]["url"] for e in escolhidos], tag) if (gerar_links and escolhidos) else {}
 
