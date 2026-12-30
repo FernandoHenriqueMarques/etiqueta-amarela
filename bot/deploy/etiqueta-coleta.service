@@ -7,6 +7,6 @@ Wants=network-online.target
 Type=oneshot
 User=fernando
 WorkingDirectory=/home/fernando/etiqueta-amarela/bot
-ExecStart=/home/fernando/etiqueta-amarela/bot/.venv/bin/python -m ofertas_bot coletar --max 10 --avisar
+ExecStart=/home/fernando/etiqueta-amarela/bot/.venv/bin/python -m ofertas_bot coletar --max 5 --avisar
 Environment=PYTHONUNBUFFERED=1
 TimeoutStartSec=20min

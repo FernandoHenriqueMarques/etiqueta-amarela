@@ -13,7 +13,7 @@ import unicodedata
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from .ml import Painel
+from .ml import ErroDoML, Painel
 
 # Nossas categorias (casa, tenis, perfumes; vazio = geral) -> busca no hub.
 # Grupo "geral" recebe o que vem das listas gerais.
@@ -231,7 +231,7 @@ def coletar(sessao, ua, tag, banco, saida, gerar_links=True, log=print, maximo=N
     agora = datetime.now()
     em = agora.strftime("%Y-%m-%d %H:%M")
     db = _db(banco)
-    vistos = {}
+    vistos, falha = {}, None
     fontes = fontes_do_tema(tema) if tema else FONTES
     if tema:
         log(f"Tema do dia: {tema.get('nome')} ({len(fontes)} fontes)")
@@ -240,7 +240,12 @@ def coletar(sessao, ua, tag, banco, saida, gerar_links=True, log=print, maximo=N
     with Painel(sessao, ua) as p:
         for cat, grp, filtros, busca in fontes:
             for pg in range(PAGINAS_POR_FONTE):
-                cards, _ = p.buscar(filtros, offset=pg * 18, busca=busca)
+                try:
+                    cards, _ = p.buscar(filtros, offset=pg * 18, busca=busca)
+                except ErroDoML as e:     # só esta busca falhou: segue com as outras
+                    falha = e
+                    log(f"  {grp if tema else (cat or 'geral')} {busca} p{pg + 1}: falhou, pulando ({str(e)[:160]})")
+                    break
                 log(f"  {grp if tema else (cat or 'geral')} {'' if tema else (filtros[0]['id'] if filtros else '')} {busca} p{pg + 1}: {len(cards)}")
                 for c in cards:
                     o = ler_card(c)
@@ -254,6 +259,8 @@ def coletar(sessao, ua, tag, banco, saida, gerar_links=True, log=print, maximo=N
                         vistos[o["item_id"]] = (o, c_, g_)
                 if len(cards) < 18:
                     break
+        if falha and not vistos:
+            raise falha                   # nenhuma busca trouxe produto: a coleta falhou mesmo
         if not dry_run:
             for o, _, _ in vistos.values():
                 db.execute("INSERT OR REPLACE INTO precos VALUES (?,?,?,?,?)",

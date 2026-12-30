@@ -73,7 +73,7 @@ como ponto de partida, não como verdade.
 Com `config/programacao.ativa = true`, cada coleta lê o tema do dia (`firestore.tema_de_hoje`) e
 troca as `FONTES` fixas por `coletor.fontes_do_tema`: uma fonte por categoria do ML marcada, uma por
 palavra de busca, e as listas gerais (sem filtro, mais vendidos, comissão extra) quando "Todas" ou
-nada marcado. Tudo vai para a categoria `geral`; as sugestões (`--max`, 10 no timer) são divididas
+nada marcado. Tudo vai para a categoria `geral`; as sugestões (`--max`, 5 no timer) são divididas
 igualmente entre as fontes (categoria do ML ou busca), mínimo `MAX_POR_FONTE_TEMA` (2) por fonte, para o dia
 variar (no 1º teste, com limite 4 por fonte, vieram 4 eletrodomésticos).
 A mensagem ganha o topo "EMOJI *TEMA* EMOJI" e a oferta guarda `tema = {dia, nome, emoji}`.

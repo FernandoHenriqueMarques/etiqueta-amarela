@@ -24,8 +24,15 @@ _JS_POST = """async ([url, corpo]) => {
 }"""
 
 
+ESPERAS_5XX = (5, 15)   # erro 5xx do ML costuma ser passageiro: tenta de novo após 5 s e 15 s
+
+
 class SemLogin(Exception):
     pass
+
+
+class ErroDoML(RuntimeError):
+    """O ML respondeu 5xx em todas as tentativas."""
 
 
 class Painel:
@@ -66,12 +73,17 @@ class Painel:
         espera = self._ultima + random.uniform(*self.pausa) - time.time()
         if espera > 0:
             time.sleep(espera)
-        r = self.page.evaluate(_JS_POST, [url, corpo])
-        self._ultima = time.time()
+        for pausa in (*ESPERAS_5XX, None):
+            r = self.page.evaluate(_JS_POST, [url, corpo])
+            self._ultima = time.time()
+            if r["status"] < 500 or pausa is None:
+                break
+            print(f"  ML respondeu {r['status']}; tentando de novo em {pausa}s")
+            time.sleep(pausa)
         if r["status"] in (401, 403):
             raise SemLogin(f"{url} -> {r['status']}")
         if r["status"] != 200:
-            raise RuntimeError(f"{url} -> {r['status']}: {r['texto'][:200]}")
+            raise (ErroDoML if r["status"] >= 500 else RuntimeError)(f"{url} -> {r['status']}: {r['texto'][:200]}")
         return json.loads(r["texto"])
 
     def buscar(self, filtros=(), sort="relevance", offset=0, busca=""):

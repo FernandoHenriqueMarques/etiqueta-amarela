@@ -9,7 +9,7 @@ Plano em `../doc/BotOfertas.md`.
 .venv/bin/python -m ofertas_bot coletar --dry-run   # mostra o que gravaria; não grava nada
 .venv/bin/python -m ofertas_bot coletar --saida js  # grava ../bot-ofertas.js (formato antigo da POC)
 .venv/bin/python -m ofertas_bot coletar --sem-links # só para testar a nota, sem criar links
-.venv/bin/python -m ofertas_bot coletar --max 5   # no máximo 5 sugestões
+.venv/bin/python -m ofertas_bot coletar --max 3   # no máximo 3 sugestões (padrão: 5)
 ```
 Firestore: documento `ofertas/{id do anúncio}` (ex.: `MLB123…`) com `titulo, preco, precoAntigo,
 desconto, link, imagem, loja, categoria, mensagem, nota, motivos, status, coletadaEm, atualizadaEm`.
@@ -26,7 +26,9 @@ Instalado em `~/etiqueta-amarela/bot` (venv próprio). Chave do Firebase em
 - `etiqueta-bot.service` (sempre ligado): `ofertas_bot servidor` — a cada minuto publica a
   próxima mensagem aprovada (no máximo 1 por minuto; mais de 2 h de atraso vira `expirada`) e
   cria os grupos pedidos no painel (só o bot, "somente admins", convite gravado no grupo).
-- `etiqueta-coleta.timer`: de hora em hora, 8h–18h, `coletar --max 10 --avisar`.
+- `etiqueta-coleta.timer`: de hora em hora, 8h–18h, `coletar --max 5 --avisar`.
+  Erro 5xx do ML: tenta de novo após 5 s e 15 s; se continuar, pula só aquela busca. A coleta
+  só falha (e avisa) se nenhuma busca trouxer produto ou se a geração dos links falhar.
 - Avisos: grupo **Etiqueta Amarela · Admin** (criado pelo serviço; convite vai no privado do
   Fernando). Se o problema for o próprio WhatsApp, aviso pelo Telegram (no máximo 1 por hora).
 - Testar sem mexer em nada: `.venv/bin/python -m ofertas_bot servidor --uma-vez --dry-run`.
