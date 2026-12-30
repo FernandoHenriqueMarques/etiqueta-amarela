@@ -13,12 +13,14 @@ Plano em `../doc/BotOfertas.md`.
 ```
 Firestore: documento `ofertas/{id do anúncio}` (ex.: `MLB123…`) com `titulo, preco, precoAntigo,
 desconto, link, imagem, loja, categoria, mensagem, nota, motivos, status, coletadaEm, atualizadaEm`.
-Oferta nova entra com `status: "pendente"`; se ela voltar numa coleta posterior, tudo o que foi
-coletado é regravado (o link expira), menos `status` e `coletadaEm`.
+Oferta nova entra com `status: "pendente"`. Se for sugerida de novo em outra semana, tudo o que foi
+coletado é regravado (o link expira) e a aprovada volta para `pendente`. Recusada não volta sozinha.
 A chave da conta de serviço fica fora do repo; o caminho vai em `GOOGLE_APPLICATION_CREDENTIALS`
 no `.env` da raiz (fora do git).
 Histórico de preços e sugestões em `data/ofertas.db` (SQLite). Pesos, filtros e categorias no
-topo de `ofertas_bot/coletor.py`. Uma oferta sugerida não volta por 7 dias.
+topo de `ofertas_bot/coletor.py`. Uma oferta sugerida não volta por 6 dias
+(`NAO_REPETIR_DIAS`): no mesmo dia da semana seguinte já pode. Anúncio sem link do ML passa a vaga
+para o próximo e fica 3 dias de fora (`SEM_LINK_DIAS`).
 
 ## Servidor (MAC MINI SERVER)
 Instalado em `~/etiqueta-amarela/bot` (venv próprio). Chave do Firebase em

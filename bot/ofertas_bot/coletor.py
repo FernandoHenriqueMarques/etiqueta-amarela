@@ -30,7 +30,9 @@ PAGINAS_POR_FONTE = 2          # 18 produtos por página
 MAX_SUGESTOES = 5
 MAX_POR_CATEGORIA = 4
 MAX_POR_FONTE_TEMA = 2         # programação da semana: mínimo por fonte; sobe para dividir o máximo igualmente entre as fontes
-NAO_REPETIR_DIAS = 7           # mesmo anúncio (item_id)
+NAO_REPETIR_DIAS = 6           # mesmo anúncio (item_id), em dias de calendário: na semana seguinte, no mesmo dia do tema, já pode voltar
+SEM_LINK_DIAS = 3              # anúncio para o qual o ML não gerou link: não tentar de novo por estes dias
+RODADAS_DE_LINK = 3            # sem link, a vaga passa para o próximo; no máximo estas chamadas por coleta
 NAO_REPETIR_PRODUTO_HORAS = 24 # mesmo produto em outro anúncio: título parecido ou mesma foto
 TITULO_PARECIDO = 0.75         # palavras em comum / total; pega 128GB x 256GB, deixa passar masculino x feminino
 
@@ -169,6 +171,7 @@ def _db(caminho):
                                          comissao REAL, PRIMARY KEY (item_id, em));
       CREATE TABLE IF NOT EXISTS sugestoes (item_id TEXT, em TEXT, nota INTEGER, link TEXT,
                                             categoria_id TEXT, dados TEXT);
+      CREATE TABLE IF NOT EXISTS sem_link (item_id TEXT PRIMARY KEY, em TEXT);
     """)
     return db
 
@@ -224,6 +227,25 @@ def fontes_do_tema(tema):
 
 
 # ---------- execução ----------
+def _escolher(candidatos, maximo, tema, por_fonte, certos=()):
+    """Os melhores candidatos (já em ordem de nota), com limite por fonte e sem produto repetido.
+    certos: escolhidos que já têm link e continuam na lista."""
+    escolhidos, por_cat = [], {}
+    ids = {c[2]["item_id"] for c in certos}
+    for c in [*certos, *(c for c in candidatos if c[2]["item_id"] not in ids)]:
+        _, _, o, cat, grp = c
+        if len(escolhidos) >= maximo:
+            break
+        chave = grp if tema else cat     # com tema, grp guarda a fonte (ml:MLB… / busca:…)
+        if por_cat.get(chave, 0) >= (por_fonte if tema else MAX_POR_CATEGORIA):
+            continue
+        if any(mesmo_produto((o["titulo"], o["imagem"]), (e[2]["titulo"], e[2]["imagem"])) for e in escolhidos):
+            continue                     # dois anúncios do mesmo produto na mesma rodada: fica o de maior nota
+        por_cat[chave] = por_cat.get(chave, 0) + 1
+        escolhidos.append(c)
+    return escolhidos
+
+
 def coletar(sessao, ua, tag, banco, saida, gerar_links=True, log=print, maximo=None,
             destino="firestore", dry_run=False, tema=None):
     """tema: o dia da programação da semana (ver fontes_do_tema); sem tema, usa FONTES (um grupo por categoria)."""
@@ -267,8 +289,10 @@ def coletar(sessao, ua, tag, banco, saida, gerar_links=True, log=print, maximo=N
                            (o["item_id"], em, o["preco"], o["preco_anterior"], o["comissao"]))
             db.commit()
 
-        limite = (agora - timedelta(days=NAO_REPETIR_DIAS)).strftime("%Y-%m-%d %H:%M")
+        limite = (agora - timedelta(days=NAO_REPETIR_DIAS)).strftime("%Y-%m-%d")   # desde 0h daquele dia
         recentes = {r[0] for r in db.execute("SELECT item_id FROM sugestoes WHERE em >= ?", (limite,))}
+        limite_link = (agora - timedelta(days=SEM_LINK_DIAS)).strftime("%Y-%m-%d %H:%M")
+        recentes |= {r[0] for r in db.execute("SELECT item_id FROM sem_link WHERE em >= ?", (limite_link,))}
         limite_prod = (agora - timedelta(hours=NAO_REPETIR_PRODUTO_HORAS)).strftime("%Y-%m-%d %H:%M")
         sugeridos = [(d.get("produto"), d.get("imagem")) for d in
                      (json.loads(r[0]) for r in db.execute("SELECT dados FROM sugestoes WHERE em >= ?", (limite_prod,)))]
@@ -282,27 +306,40 @@ def coletar(sessao, ua, tag, banco, saida, gerar_links=True, log=print, maximo=N
             n, motivos = nota(o, _media_30d(db, o["item_id"], agora))
             candidatos.append((n, motivos, o, cat, grp))
         candidatos.sort(key=lambda x: -x[0])
+        if destino == "firestore" and candidatos:
+            from .firestore import bloqueadas
+            fora = bloqueadas([c[2]["item_id"] for c in candidatos])
+            if fora:
+                log(f"  {len(fora)} fora: recusadas, aprovadas hoje ou com envio agendado")
+                candidatos = [c for c in candidatos if c[2]["item_id"] not in fora]
 
-        escolhidos, por_cat = [], {}
-        for n, motivos, o, cat, grp in candidatos:
-            chave = grp if tema else cat     # com tema, grp guarda a fonte (ml:MLB… / busca:…)
-            if por_cat.get(chave, 0) >= (por_fonte if tema else MAX_POR_CATEGORIA):
-                continue
-            if any(mesmo_produto((o["titulo"], o["imagem"]), (e[2]["titulo"], e[2]["imagem"])) for e in escolhidos):
-                continue                     # dois anúncios do mesmo produto na mesma rodada: fica o de maior nota
-            por_cat[chave] = por_cat.get(chave, 0) + 1
-            escolhidos.append((n, motivos, o, cat, grp))
-            if len(escolhidos) >= maximo:
-                break
+        escolhidos = _escolher(candidatos, maximo, tema, por_fonte)
         log(f"{len(vistos)} produtos lidos, {ja_sugeridos} já sugeridos, {len(candidatos)} passaram nos filtros, {len(escolhidos)} escolhidos")
 
-        links = p.gerar_links([e[2]["url"] for e in escolhidos], tag) if (gerar_links and escolhidos) else {}
+        links, sem_link = {}, set()
+        for _ in range(RODADAS_DE_LINK if gerar_links else 0):
+            faltam = [e[2] for e in escolhidos if e[2]["url"] not in links]
+            if not faltam:
+                break
+            links.update(p.gerar_links([o["url"] for o in faltam], tag))
+            falhos = [o for o in faltam if o["url"] not in links]
+            if not falhos:
+                break
+            for o in falhos:
+                log(f"  sem link para {o['titulo'][:40]}; passando a vaga")
+                sem_link.add(o["item_id"])
+            # quem já tem link fica; as vagas vão para os próximos da lista
+            certos = [e for e in escolhidos if e[2]["url"] in links]
+            escolhidos = _escolher([c for c in candidatos if c[2]["item_id"] not in sem_link],
+                                   maximo, tema, por_fonte, certos)
+        if links and not dry_run:            # nenhum link na coleta toda = problema do ML, não dos anúncios
+            db.executemany("INSERT OR REPLACE INTO sem_link VALUES (?,?)", [(i, em) for i in sem_link])
+            db.commit()
 
     ofertas = []
     for i, (n, motivos, o, cat, grp) in enumerate(escolhidos):
         link = links.get(o["url"])
         if gerar_links and not link:
-            log(f"  sem link para {o['titulo'][:40]}; pulando")
             continue
         link = link or o["url"]
         of = {
@@ -332,7 +369,7 @@ def coletar(sessao, ua, tag, banco, saida, gerar_links=True, log=print, maximo=N
                   f"window.BOT_OFERTAS = {json.dumps({'gerado_em': em, 'ofertas': ofertas}, ensure_ascii=False, indent=1)};\n")
             Path(saida).write_text(js)
         if not dry_run:
-            db.commit()   # só marca como sugerida (não repetir por 7 dias) se a gravação deu certo
+            db.commit()   # só marca como sugerida (NAO_REPETIR_DIAS) se a gravação deu certo
     finally:
         db.close()
     for of in ofertas:

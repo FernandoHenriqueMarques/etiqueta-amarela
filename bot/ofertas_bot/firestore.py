@@ -5,7 +5,8 @@ repositório e o caminho vem de GOOGLE_APPLICATION_CREDENTIALS (no `.env` da rai
 
 - Oferta nova: cria com todos os campos e status "pendente".
 - Oferta que já existe: o link expira e preço/condições mudam, então tudo o que foi coletado
-  é regravado; ficam como estavam só `status` (decisão de vocês) e `coletadaEm`.
+  é regravado. Se tinha sido aprovada em outro dia, volta para "pendente" (nova decisão, com o
+  preço de agora). As recusadas nem chegam aqui: ver `bloqueadas`.
 """
 import os
 import sys
@@ -14,7 +15,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[2]
 COLECAO = "ofertas"
 LOJA = "mercadolivre"
-# Recapturados a cada coleta (tudo menos status e coletadaEm).
+# Recapturados a cada coleta.
 COLETADOS = ["titulo", "preco", "precoAntigo", "desconto", "link", "imagem", "loja",
              "categoria", "mensagem", "nota", "motivos", "tema"]
 
@@ -103,8 +104,30 @@ def tema_de_hoje(agora=None, log=print):
     return tema
 
 
+def _hoje(ts):
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    fuso = ZoneInfo("America/Fortaleza")
+    return bool(ts) and ts.astimezone(fuso).date() == datetime.now(fuso).date()
+
+
+def bloqueadas(ids):
+    """Quais destes anúncios não podem ser sugeridos agora: recusados, aprovados hoje (não repetir
+    no mesmo dia) ou com mensagem ainda agendada."""
+    from google.cloud.firestore_v1.base_query import FieldFilter
+    db = _cliente()
+    fora = {(m.to_dict() or {}).get("ofertaId") for m in
+            db.collection("mensagens").where(filter=FieldFilter("status", "==", "agendada")).stream()} & set(ids)
+    for s in db.get_all([db.collection(COLECAO).document(i) for i in ids]):
+        d = (s.to_dict() or {}) if s.exists else {}
+        if d.get("status") == "nao" or (d.get("status") == "sim" and _hoje(d.get("decididaEm"))):
+            fora.add(s.id)
+    return fora
+
+
 def gravar(ofertas, dry_run=False, log=print):
-    """Cria/atualiza as ofertas. Com dry_run só lê o Firestore e mostra o que faria."""
+    """Cria/atualiza as ofertas. Devolve (que entraram na fila, só atualizadas).
+    Com dry_run só lê o Firestore e mostra o que faria."""
     from firebase_admin import firestore
     db = _cliente()
     col = db.collection(COLECAO)
@@ -121,11 +144,14 @@ def gravar(ofertas, dry_run=False, log=print):
         if i in existentes:
             antes = existentes[i]
             mudou = [k for k in COLETADOS if antes.get(k) != doc[k]]
-            log(f"  ATUALIZA {i}  status mantido: {antes.get('status')}")
+            volta = antes.get("status") == "sim" and not _hoje(antes.get("decididaEm"))
+            log(f"  {'DE VOLTA' if volta else 'ATUALIZA'} {i}  " +
+                ("aprovada em outro dia -> pendente" if volta else f"status mantido: {antes.get('status')}"))
             for k in mudou:
                 log(f"      {k}: {_resumo(antes.get(k))}  ->  {_resumo(doc[k])}")
-            batch.update(refs[i], {**doc, "atualizadaEm": agora})
-            atualizadas += 1
+            fila = {"status": "pendente", "coletadaEm": agora, "decididaEm": None, "decididaPor": None} if volta else {}
+            batch.update(refs[i], {**doc, **fila, "atualizadaEm": agora})
+            novas, atualizadas = novas + volta, atualizadas + (not volta)
         else:
             log(f"  NOVA     {i}  R$ {doc['preco']}  ({doc['desconto']}% OFF)  nota {doc['nota']}  "
                 f"{doc['titulo'][:45]}")
@@ -133,9 +159,9 @@ def gravar(ofertas, dry_run=False, log=print):
                                    "atualizadaEm": agora})
             novas += 1
     if dry_run:
-        log(f"[dry-run] criaria {novas} e atualizaria {atualizadas}. Nada foi gravado.")
+        log(f"[dry-run] poria {novas} na fila e atualizaria {atualizadas}. Nada foi gravado.")
         return novas, atualizadas
     if docs:
         batch.commit()
-    log(f"Firestore: {novas} criadas, {atualizadas} atualizadas.")
+    log(f"Firestore: {novas} na fila (novas ou de volta), {atualizadas} só atualizadas.")
     return novas, atualizadas

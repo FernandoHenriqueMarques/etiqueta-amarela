@@ -257,7 +257,7 @@ def coletar(sem_links=False, maximo=None, destino="firestore", dry_run=False, av
         fila = _fila_pendente()
         fila_txt = f"{fila} oferta(s) esperando aprovação" if fila is not None else "Confira a fila"
         if r["novas"]:
-            aviso(f"🛍️ Coleta das {hora}{' (' + tema['nome'] + ')' if tema else ''}: {r['novas']} oferta(s) nova(s). {fila_txt} no painel:\n{PAINEL}")
+            aviso(f"🛍️ Coleta das {hora}{' (' + tema['nome'] + ')' if tema else ''}: {r['novas']} oferta(s) para aprovar. {fila_txt} no painel:\n{PAINEL}")
         else:
             aviso(f"🔎 Coleta das {hora}: nenhuma oferta nova desta vez. {fila_txt} no painel:\n{PAINEL}")
     if destino == "js" and not dry_run:
